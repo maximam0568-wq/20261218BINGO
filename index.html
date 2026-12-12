@@ -499,33 +499,42 @@
     let currentUser = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingo-party-live';
 
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDimM2mESqv4cytZHt4hO917h-Z40WZnVs",
+      authDomain: "bingo-3091b.firebaseapp.com",
+      projectId: "bingo-3091b",
+      storageBucket: "bingo-3091b.firebasestorage.app",
+      messagingSenderId: "862814407745",
+      appId: "1:862814407745:web:6c803d9e0e4a6e82a40ac0"
+    };
+
     async function initFirebase() {
       try {
-        if (typeof __firebase_config !== 'undefined') {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : USER_FIREBASE_CONFIG;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
 
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-
-          onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-              // 認証完了後に保存済みルームがあれば自動再接続
-              if (appState.hostRoomCode) {
-                subscribeHostRoom(appState.hostRoomCode);
-              }
-              if (appState.playerRoomCode) {
-                connectPlayerToRoom(appState.playerRoomCode, true);
-              }
-            }
-          });
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
         }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            // 認証完了後に保存済みルームがあれば自動再接続
+            if (appState.hostRoomCode) {
+              subscribeHostRoom(appState.hostRoomCode);
+            }
+            if (appState.playerRoomCode) {
+              connectPlayerToRoom(appState.playerRoomCode, true);
+            }
+          }
+        });
       } catch (err) {
         console.warn("Firebase init fallback to local mode:", err);
       }
