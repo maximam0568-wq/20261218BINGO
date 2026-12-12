@@ -367,11 +367,23 @@
             </div>
           </div>
 
+          <!-- 自動穴あけON/OFFトグル -->
+          <div class="flex items-center justify-between bg-slate-900/80 rounded-xl px-3 py-2 border border-emerald-500/40 mt-1">
+            <div>
+              <p class="text-xs font-bold text-emerald-300">⚡ 出た番号の穴を自動で開ける</p>
+              <p class="text-[10px] text-slate-400">抽選と連動して自動でパンチされます</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="autoPunchToggleCheckbox" type="checkbox" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+            </label>
+          </div>
+
           <!-- アシストON/OFFトグル -->
-          <div class="flex items-center justify-between bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-700/70 mt-1">
+          <div class="flex items-center justify-between bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-700/70">
             <div>
               <p class="text-xs font-bold text-sky-300">✨ 出た番号の枠を光らせる</p>
-              <p class="text-[10px] text-slate-400">見落とし防止アシスト機能</p>
+              <p class="text-[10px] text-slate-400">手動モード時の見落とし防止アシスト</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input id="assistToggleCheckbox" type="checkbox" checked class="sr-only peer">
@@ -497,6 +509,7 @@
     let db = null;
     let auth = null;
     let currentUser = null;
+    let firebaseInitError = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingo-party-live';
 
     const USER_FIREBASE_CONFIG = {
@@ -508,8 +521,18 @@
       appId: "1:862814407745:web:6c803d9e0e4a6e82a40ac0"
     };
 
+    function updateSyncStatusText(text, isError = false) {
+      const el = document.getElementById('syncStatusSub');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? 'text-[10px] text-rose-400 font-bold mt-0.5'
+        : 'text-[10px] text-emerald-400 font-medium mt-0.5';
+    }
+
     async function initFirebase() {
       try {
+        updateSyncStatusText('クラウド接続中...');
         const firebaseConfig = typeof __firebase_config !== 'undefined'
           ? JSON.parse(__firebase_config)
           : USER_FIREBASE_CONFIG;
@@ -517,15 +540,11 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
         onAuthStateChanged(auth, (user) => {
           currentUser = user;
           if (user) {
+            firebaseInitError = null;
+            updateSyncStatusText('🟢 リアルタイム同期 接続済み');
             // 認証完了後に保存済みルームがあれば自動再接続
             if (appState.hostRoomCode) {
               subscribeHostRoom(appState.hostRoomCode);
@@ -535,8 +554,23 @@
             }
           }
         });
+
+        let cred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+        if (cred && cred.user) {
+          currentUser = cred.user;
+          firebaseInitError = null;
+          updateSyncStatusText('🟢 リアルタイム同期 接続済み');
+        }
       } catch (err) {
-        console.warn("Firebase init fallback to local mode:", err);
+        firebaseInitError = err;
+        const code = err?.code || err?.message || 'unknown';
+        console.error("Firebase init error:", err);
+        updateSyncStatusText(`⚠️ 接続エラー (${code})`, true);
       }
     }
 
@@ -773,6 +807,7 @@
       muted: false,
       hostRoomCode: null,
       playerRoomCode: null,
+      autoPunchEnabled: true,
       assistEnabled: true,
       drawnNumbers: [],
       cardNumbers: [],
@@ -799,6 +834,30 @@
       if (num >= 31 && num <= 45) return { letter: 'N', colorClass: 'text-emerald-500' };
       if (num >= 46 && num <= 60) return { letter: 'G', colorClass: 'text-sky-500' };
       return { letter: 'O', colorClass: 'text-purple-500' };
+    }
+
+    function formatBingoNumber(num) {
+      const info = getLetterForNumber(num);
+      return `${info.letter}の${num}`;
+    }
+
+    function syncAutoPunchWithLiveRoom() {
+      if (!liveRoomData.connected || !appState.autoPunchEnabled) return false;
+      const drawnSet = new Set(liveRoomData.drawnNumbers);
+      const nextPunched = [12];
+      appState.cardNumbers.forEach((val, idx) => {
+        if (idx === 12 || val === 'FREE') return;
+        if (drawnSet.has(val)) {
+          nextPunched.push(idx);
+        }
+      });
+      const prevSet = new Set(appState.punchedIndices);
+      const changed = nextPunched.length !== prevSet.size || nextPunched.some(i => !prevSet.has(i));
+      if (changed) {
+        appState.punchedIndices = nextPunched;
+        saveState();
+      }
+      return changed;
     }
 
     function generateNewCardNumbers() {
@@ -856,6 +915,9 @@
       if (!appState.punchedIndices.includes(12)) {
         appState.punchedIndices.push(12);
       }
+      if (typeof appState.autoPunchEnabled !== 'boolean') {
+        appState.autoPunchEnabled = true;
+      }
       sound.muted = !!appState.muted;
     }
 
@@ -898,7 +960,16 @@
 
     async function handleCreateRoom() {
       if (!db || !currentUser) {
-        showToast('⚠️ クラウド接続の準備中です。数秒後にもう一度お試しください');
+        if (firebaseInitError) {
+          const code = firebaseInitError?.code || firebaseInitError?.message || 'unknown';
+          if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
+            showToast('⚠️ Firebaseの「匿名認証（Anonymous）」が未有効です');
+          } else {
+            showToast(`⚠️ Firebase接続エラー: ${code}`);
+          }
+        } else {
+          showToast('⚠️ クラウド接続の準備中です。数秒後にもう一度お試しください');
+        }
         return;
       }
       const btn = document.getElementById('createRoomBtn');
@@ -990,6 +1061,7 @@
         liveRoomData.isSpinning = !!initialData.isSpinning;
         liveRoomData.lastKnownCount = liveRoomData.drawnNumbers.length;
 
+        syncAutoPunchWithLiveRoom();
         updatePlayerRoomUI();
         renderPlayerCard(false);
 
@@ -1008,19 +1080,24 @@
           liveRoomData.drawnNumbers = newDrawn;
           liveRoomData.isSpinning = spinning;
 
+          const punchedChanged = syncAutoPunchWithLiveRoom();
+          const isNewDrawConfirmed = !spinning && newDrawn.length > prevCount;
+
           updatePlayerRoomUI();
-          renderPlayerCard(false);
+          renderPlayerCard(isNewDrawConfirmed && punchedChanged);
 
           // 新しい番号が確定した瞬間の通知
-          if (!spinning && newDrawn.length > prevCount) {
+          if (isNewDrawConfirmed) {
             const latestNum = newDrawn[newDrawn.length - 1];
-            const info = getLetterForNumber(latestNum);
+            const label = formatBingoNumber(latestNum);
             const hasOnCard = appState.cardNumbers.includes(latestNum);
             sound.playDrawConfirm();
-            if (hasOnCard) {
-              showToast(`🎯 <span class="text-amber-300 text-sm">${info.letter}-${latestNum}</span> があなたのカードにあります！`);
+            if (hasOnCard && appState.autoPunchEnabled) {
+              showToast(`🎯 <span class="text-amber-300 text-sm">${label}</span> の穴が自動で開きました！`);
+            } else if (hasOnCard) {
+              showToast(`🎯 <span class="text-amber-300 text-sm">${label}</span> があなたのカードにあります！`);
             } else {
-              showToast(`📢 抽選結果: <span class="text-white text-sm">${info.letter}-${latestNum}</span>`);
+              showToast(`📢 抽選結果: <span class="text-white text-sm">${label}</span>`);
             }
           }
         }, (err) => {
@@ -1085,17 +1162,18 @@
       } else {
         const latest = liveRoomData.drawnNumbers[liveRoomData.drawnNumbers.length - 1];
         const info = getLetterForNumber(latest);
+        const label = formatBingoNumber(latest);
         latestBadge.className = 'w-12 h-12 rounded-2xl bg-white border-2 border-amber-400 flex flex-col items-center justify-center shadow-md';
-        latestLetter.textContent = info.letter;
+        latestLetter.textContent = `${info.letter}の`;
         latestLetter.className = `text-[10px] font-black ${info.colorClass} leading-none`;
         latestNumber.textContent = latest;
         latestNumber.className = 'text-xl font-black text-slate-950 leading-tight';
 
         const hasIt = appState.cardNumbers.includes(latest);
         headline.textContent = hasIt
-          ? `✨ 「${info.letter}-${latest}」がカードにあります！`
-          : `最新出目: ${info.letter}-${latest}（全${liveRoomData.drawnNumbers.length}球目）`;
-        headline.className = hasIt ? 'text-xs font-black text-sky-300' : 'text-xs font-black text-white';
+          ? (appState.autoPunchEnabled ? `⚡ 「${label}」が自動で開きました！` : `✨ 「${label}」がカードにあります！`)
+          : `最新出目: ${label}（全${liveRoomData.drawnNumbers.length}球目）`;
+        headline.className = hasIt ? 'text-xs font-black text-emerald-300' : 'text-xs font-black text-white';
       }
 
       miniList.innerHTML = '';
@@ -1108,7 +1186,7 @@
           chip.className = idx === 0
             ? 'px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]'
             : 'px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 font-bold text-[10px]';
-          chip.textContent = n;
+          chip.textContent = formatBingoNumber(n);
           miniList.appendChild(chip);
         });
       }
@@ -1197,7 +1275,7 @@
         } else {
           const latest = appState.drawnNumbers[totalDrawn - 1];
           const info = getLetterForNumber(latest);
-          ballLetter.textContent = info.letter;
+          ballLetter.textContent = `${info.letter}の`;
           ballLetter.className = `text-base font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
           ballNumber.textContent = latest;
           ballRing.className = `w-28 h-28 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
@@ -1213,12 +1291,12 @@
         recent.forEach((num, idx) => {
           const info = getLetterForNumber(num);
           const badge = document.createElement('div');
-          badge.className = `shrink-0 px-2.5 py-1 rounded-xl font-black text-xs flex items-center gap-1 shadow ${
+          badge.className = `shrink-0 px-2.5 py-1 rounded-xl font-black text-xs flex items-center gap-0.5 shadow ${
             idx === 0
               ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 ring-2 ring-white/50'
               : 'bg-slate-900 text-slate-200 border border-slate-700'
           }`;
-          badge.innerHTML = `<span class="opacity-75">${info.letter}</span><span class="text-sm">${num}</span>`;
+          badge.innerHTML = `<span class="opacity-80">${info.letter}の</span><span class="text-sm">${num}</span>`;
           recentContainer.appendChild(badge);
         });
       }
@@ -1243,12 +1321,12 @@
             : 'py-1.5 rounded-lg font-bold text-xs bg-slate-900/60 text-slate-500 border border-slate-800/80';
 
           cell.addEventListener('click', () => {
-            const info = getLetterForNumber(num);
+            const label = formatBingoNumber(num);
             if (isDrawn) {
               const order = appState.drawnNumbers.indexOf(num) + 1;
-              showToast(`✅ <span class="text-amber-300">${info.letter}-${num}</span> は <span class="text-emerald-400 text-sm">#${order}番目</span> に抽選されました！`);
+              showToast(`✅ <span class="text-amber-300">${label}</span> は <span class="text-emerald-400 text-sm">#${order}番目</span> に抽選されました！`);
             } else {
-              showToast(`⏳ <span class="text-slate-300">${info.letter}-${num}</span> はまだ出ていません`);
+              showToast(`⏳ <span class="text-slate-300">${label}</span> はまだ出ていません`);
             }
           });
 
@@ -1284,7 +1362,7 @@
         ticks++;
         const randNum = available[Math.floor(Math.random() * available.length)];
         const info = getLetterForNumber(randNum);
-        ballLetter.textContent = info.letter;
+        ballLetter.textContent = `${info.letter}の`;
         ballLetter.className = `text-base font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
         ballNumber.textContent = randNum;
         ballRing.className = `w-28 h-28 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
@@ -1367,7 +1445,9 @@
       } else {
         statusBanner.className = 'rounded-2xl p-3 bg-slate-800 border border-slate-700 flex items-center justify-between shadow-md';
         statusText.className = 'text-base font-black text-white mt-0.5';
-        statusText.textContent = '🎯 プレイ中（数字をタップ）';
+        statusText.textContent = (liveRoomData.connected && appState.autoPunchEnabled)
+          ? '⚡ 自動穴あけON（抽選で自動で開きます）'
+          : '🎯 プレイ中（数字をタップ）';
       }
 
       if (triggerEffects) {
@@ -1435,7 +1515,7 @@
             // ライブ接続中は「まだ出ていない番号」の誤タップを防止
             if (liveRoomData.connected && !liveDrawnSet.has(val)) {
               sound.vibrate([30, 30]);
-              showToast(`⚠️ 「${val}」はまだ抽選で出ていません！`);
+              showToast(`⚠️ 「${formatBingoNumber(val)}」はまだ抽選で出ていません！`);
               return;
             }
             appState.punchedIndices.push(idx);
@@ -1607,15 +1687,16 @@
     document.getElementById('undoDrawBtn').addEventListener('click', () => {
       if (appState.drawnNumbers.length === 0 || isDrawing) return;
       const last = appState.drawnNumbers[appState.drawnNumbers.length - 1];
+      const lastLabel = formatBingoNumber(last);
       openConfirmModal(
         '直前の抽選を取り消す',
-        `最後に出た番号「${last}」を取り消して未抽選に戻しますか？`,
+        `最後に出た番号「${lastLabel}」を取り消して未抽選に戻しますか？`,
         () => {
           appState.drawnNumbers.pop();
           saveState();
           syncHostStateToFirestore(false);
           renderHostBoard();
-          showToast(`↩️ 「${last}」の抽選を取り消しました`);
+          showToast(`↩️ 「${lastLabel}」の抽選を取り消しました`);
         }
       );
     });
@@ -1641,6 +1722,17 @@
     });
     document.getElementById('leaveRoomBtn').addEventListener('click', disconnectPlayerRoom);
 
+    document.getElementById('autoPunchToggleCheckbox').addEventListener('change', (e) => {
+      appState.autoPunchEnabled = e.target.checked;
+      saveState();
+      if (appState.autoPunchEnabled) {
+        syncAutoPunchWithLiveRoom();
+      }
+      updatePlayerRoomUI();
+      renderPlayerCard(appState.autoPunchEnabled);
+      showToast(appState.autoPunchEnabled ? '⚡ 自動穴あけをONにしました' : '👆 手動穴あけモードに切り替えました');
+    });
+
     document.getElementById('assistToggleCheckbox').addEventListener('change', (e) => {
       appState.assistEnabled = e.target.checked;
       saveState();
@@ -1657,6 +1749,7 @@
           appState.punchedIndices = [12];
           appState.prevBingoCount = 0;
           appState.prevReachCount = 0;
+          syncAutoPunchWithLiveRoom();
           saveState();
           sound.playPunch(true);
           renderPlayerCard(false);
@@ -1687,8 +1780,9 @@
     }
 
     // 起動初期化
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootstrapApp() {
       loadState();
+      document.getElementById('autoPunchToggleCheckbox').checked = appState.autoPunchEnabled;
       document.getElementById('assistToggleCheckbox').checked = appState.assistEnabled;
       updateSoundUI();
       updateHostRoomUI();
@@ -1698,7 +1792,13 @@
       renderPlayerCard(false);
       switchTab(appState.activeTab);
       initFirebase();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
