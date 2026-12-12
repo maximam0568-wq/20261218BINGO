@@ -3,38 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>BINGO PARTY LIVE | リアルタイム同期ビンゴ</title>
+  <title>ビンゴ | リアルタイム同期ビンゴ</title>
 
   <!-- iOS Safari & Android Chrome PWA対応メタタグ -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BINGO LIVE">
+  <meta name="apple-mobile-web-app-title" content="ビンゴ">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#fff5f7">
+  <meta name="theme-color" content="#0b1026">
 
-  <!-- アプリアイコン (パステルゆるかわSVG Data URI) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23ffe4ec'/%3E%3Ccircle cx='58' cy='46' r='22' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='122' cy='46' r='22' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='90' cy='96' r='58' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='70' cy='90' r='6' fill='%235c4033'/%3E%3Ccircle cx='110' cy='90' r='6' fill='%235c4033'/%3E%3Cellipse cx='56' cy='102' rx='10' ry='6' fill='%23ff9ebb'/%3E%3Cellipse cx='124' cy='102' rx='10' ry='6' fill='%23ff9ebb'/%3E%3Cpath d='M82 103 Q90 112 98 103' fill='none' stroke='%235c4033' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23ffe4ec'/%3E%3Ccircle cx='58' cy='46' r='22' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='122' cy='46' r='22' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='90' cy='96' r='58' fill='%23ffffff' stroke='%235c4033' stroke-width='6'/%3E%3Ccircle cx='70' cy='90' r='6' fill='%235c4033'/%3E%3Ccircle cx='110' cy='90' r='6' fill='%235c4033'/%3E%3Cellipse cx='56' cy='102' rx='10' ry='6' fill='%23ff9ebb'/%3E%3Cellipse cx='124' cy='102' rx='10' ry='6' fill='%23ff9ebb'/%3E%3Cpath d='M82 103 Q90 112 98 103' fill='none' stroke='%235c4033' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- アプリアイコン (王道RPGスライム風オリジナルSVG Data URI) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230b1026'/%3E%3Crect x='10' y='10' width='160' height='160' rx='28' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cpath d='M90 28 C98 52 146 72 146 112 C146 142 122 154 90 154 C58 154 34 142 34 112 C34 72 82 52 90 28 Z' fill='%2338bdf8' stroke='%230c4a6e' stroke-width='6'/%3E%3Ccircle cx='70' cy='104' r='11' fill='%23ffffff'/%3E%3Ccircle cx='110' cy='104' r='11' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='104' r='5.5' fill='%230f172a'/%3E%3Ccircle cx='108' cy='104' r='5.5' fill='%230f172a'/%3E%3Cpath d='M68 126 Q90 142 112 126' fill='none' stroke='%23dc2626' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230b1026'/%3E%3Crect x='10' y='10' width='160' height='160' rx='28' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cpath d='M90 28 C98 52 146 72 146 112 C146 142 122 154 90 154 C58 154 34 142 34 112 C34 72 82 52 90 28 Z' fill='%2338bdf8' stroke='%230c4a6e' stroke-width='6'/%3E%3Ccircle cx='70' cy='104' r='11' fill='%23ffffff'/%3E%3Ccircle cx='110' cy='104' r='11' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='104' r='5.5' fill='%230f172a'/%3E%3Ccircle cx='108' cy='104' r='5.5' fill='%230f172a'/%3E%3Cpath d='M68 126 Q90 142 112 126' fill='none' stroke='%23dc2626' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QRコード生成ライブラリ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Google Fonts (丸文字・ゆるかわフォント) -->
+  <!-- Google Fonts (王道RPGドットフォント + 読みやすいゴシック) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
-      --ink: #5c4033;
-      --cream: #fffbf5;
-      --pink: #ff85a2;
-      --pink-soft: #ffe4ec;
-      --blue-soft: #e0f2fe;
-      --yellow-soft: #fef9c3;
     }
     * {
       -webkit-tap-highlight-color: transparent;
@@ -42,139 +36,145 @@
       -webkit-user-select: none;
     }
     body {
-      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
-      background-color: #fff8f2;
+      font-family: 'DotGothic16', 'Noto Sans JP', monospace, sans-serif;
+      background-color: #070b1a;
       background-image:
-        radial-gradient(#ffd6e4 1.8px, transparent 1.8px),
-        radial-gradient(#cceeff 1.8px, transparent 1.8px);
-      background-size: 28px 28px;
-      background-position: 0 0, 14px 14px;
-      color: #5c4033;
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(250, 204, 21, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #0b1330 0%, #070b1a 60%, #040711 100%);
+      color: #ffffff;
       padding-top: var(--sat);
       padding-bottom: calc(var(--sab) + 1.5rem);
       overscroll-behavior-y: none;
+      letter-spacing: 0.03em;
     }
 
-    /* ゆるかわカード枠 */
-    .kawaii-card {
-      background-color: rgba(255, 255, 255, 0.94);
-      border: 2.5px solid #f5cfd9;
-      box-shadow: 0 6px 0 #f7d9e2, 0 10px 20px rgba(244, 143, 177, 0.14);
+    /* 王道RPG コマンドウィンドウ（黒背景＋白い二重枠） */
+    .dq-window {
+      background-color: rgba(8, 12, 24, 0.96);
+      border: 3px solid #ffffff;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 0 0 2px #080c18,
+        inset 0 0 0 4px rgba(255, 255, 255, 0.28),
+        0 6px 0 rgba(0, 0, 0, 0.65);
     }
 
-    /* ぽってりボタン立体感 */
-    .kawaii-btn-pink {
-      background: linear-gradient(180deg, #ff9ebb 0%, #ff7aa2 100%);
-      border: 2.5px solid #5c4033;
-      box-shadow: 0 4px 0 #5c4033;
+    /* RPGコマンドボタン */
+    .dq-btn-gold {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      border: 3px solid #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 0 #713f12, inset 0 2px 0 rgba(255, 255, 255, 0.5);
+      color: #1c1917;
+    }
+    .dq-btn-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #713f12;
+    }
+
+    .dq-btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 3px solid #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 0 #0c4a6e, inset 0 2px 0 rgba(255, 255, 255, 0.45);
       color: #ffffff;
     }
-    .kawaii-btn-pink:active {
+    .dq-btn-blue:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 #5c4033;
+      box-shadow: 0 1px 0 #0c4a6e;
     }
 
-    .kawaii-btn-mint {
-      background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
-      border: 2.5px solid #5c4033;
-      box-shadow: 0 4px 0 #5c4033;
-      color: #5c4033;
-    }
-    .kawaii-btn-mint:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #5c4033;
-    }
-
-    /* 抽選ボールのふわふわ立体質感 */
+    /* 抽選ボール（冒険のオーブ風） */
     .bingo-ball {
-      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fff5f8 58%, #ffe0ea 100%);
-      border: 3.5px solid #5c4033;
+      background: radial-gradient(circle at 30% 28%, #fef9c3 0%, #facc15 48%, #b45309 92%, #78350f 100%);
+      border: 4px solid #ffffff;
       box-shadow:
-        0 10px 0 #f7c9d8,
-        0 14px 24px rgba(244, 143, 177, 0.35),
-        inset 0 -6px 12px rgba(255, 165, 192, 0.35);
+        0 0 24px rgba(250, 204, 21, 0.45),
+        0 10px 0 rgba(0, 0, 0, 0.55),
+        inset 0 -6px 12px rgba(120, 53, 15, 0.5);
     }
     .bingo-ball-ring {
       border: 5px solid currentColor;
     }
 
-    /* ふわふわ揺れるアニメーション */
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+    /* ぷるぷる揺れるアニメーション */
+    @keyframes slimeBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-3px) scale(0.96, 1.04); }
     }
-    .animate-float-soft {
-      animation: floatSoft 2.6s ease-in-out infinite;
+    .animate-slime {
+      animation: slimeBounce 2.2s ease-in-out infinite;
     }
 
     /* ポップインアニメーション */
     @keyframes popIn {
-      0% { transform: scale(0.55) rotate(-10deg); opacity: 0.4; }
-      70% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+      0% { transform: scale(0.55) rotate(-8deg); opacity: 0.4; }
+      70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
     .animate-pop-in {
-      animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
     /* アシストハイライト（主催者がすでに引いた未穴あけ番号） */
     @keyframes assistPulse {
       0%, 100% {
-        box-shadow: 0 0 0 2.5px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.55);
-        background-color: #e0f2fe;
+        box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.7);
+        background-color: #0c4a6e;
       }
       50% {
-        box-shadow: 0 0 0 3.5px #0284c7, 0 0 18px rgba(2, 132, 199, 0.75);
-        background-color: #bae6fd;
+        box-shadow: 0 0 0 3.5px #7dd3fc, 0 0 20px rgba(125, 211, 252, 0.9);
+        background-color: #0369a1;
       }
     }
     .cell-drawn-assist {
       animation: assistPulse 1.25s infinite ease-in-out;
-      color: #0369a1 !important;
+      color: #ffffff !important;
       font-weight: 900;
-      border: 2px solid #38bdf8;
+      border: 2px solid #7dd3fc;
     }
 
     /* リーチマスのパルス発光 */
     @keyframes reachGlow {
       0%, 100% {
-        box-shadow: 0 0 0 2.5px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.6);
-        background-color: #fef9c3;
+        box-shadow: 0 0 0 2.5px #facc15, 0 0 14px rgba(250, 204, 21, 0.7);
+        background-color: #fef08a;
       }
       50% {
-        box-shadow: 0 0 0 3.5px #f472b6, 0 0 16px rgba(244, 114, 182, 0.75);
-        background-color: #fde68a;
+        box-shadow: 0 0 0 3.5px #f97316, 0 0 18px rgba(249, 115, 22, 0.9);
+        background-color: #fde047;
       }
     }
     .cell-reach-wait {
-      animation: reachGlow 1.3s infinite ease-in-out;
-      color: #92400e !important;
+      animation: reachGlow 1.2s infinite ease-in-out;
+      color: #7c2d12 !important;
       font-weight: 900;
     }
 
-    /* 穴あき状態（いちごピンクスタンプ風） */
+    /* 穴あき状態（かいしんのいちげきレッド） */
     .cell-punched {
-      background: linear-gradient(135deg, #ff85a2 0%, #f43f5e 100%);
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       color: #ffffff;
       transform: scale(0.95);
-      border: 2px solid #5c4033;
-      box-shadow: inset 0 3px 6px rgba(92, 64, 51, 0.28), 0 2px 0 rgba(92, 64, 51, 0.25);
+      border: 2.5px solid #ffffff;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45), 0 0 10px rgba(239, 68, 68, 0.55);
     }
     .cell-punched::before {
       content: '';
       position: absolute;
       inset: 4px;
       border-radius: 9999px;
-      border: 2.5px dashed rgba(255, 255, 255, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.6);
       pointer-events: none;
     }
 
-    /* ビンゴ達成ライン（キラキラ星色ゴールド） */
+    /* ビンゴ達成ライン（伝説のゴールド） */
     .cell-bingo-line {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
-      color: #5c4033 !important;
-      border: 2.5px solid #5c4033 !important;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.6) !important;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 65%, #b45309 100%) !important;
+      color: #1c1917 !important;
+      border: 2.5px solid #ffffff !important;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.9), inset 0 2px 4px rgba(255, 255, 255, 0.65) !important;
     }
 
     /* 紙吹雪キャンバス */
@@ -189,7 +189,7 @@
 
     #qrcodeContainer img, #qrcodeContainer canvas {
       margin: 0 auto;
-      border-radius: 0.75rem;
+      border-radius: 0.5rem;
     }
   </style>
 </head>
@@ -198,9 +198,9 @@
   <!-- 紙吹雪エフェクト用Canvas -->
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- トースト通知 -->
+  <!-- トースト通知（RPGメッセージウィンドウ） -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[92%] max-w-sm">
-    <div id="toastInner" class="bg-white/95 backdrop-blur-md border-2 border-[#5c4033] text-[#5c4033] px-4 py-3 rounded-3xl shadow-xl text-center text-xs font-extrabold">
+    <div id="toastInner" class="dq-window text-white px-4 py-3 text-center text-xs font-bold">
       メッセージ
     </div>
   </div>
@@ -209,62 +209,61 @@
   <div class="w-full max-w-md px-3.5 pt-2 flex flex-col gap-3">
 
     <!-- PWAインストール案内バナー -->
-    <div id="pwaTipBanner" class="hidden bg-white/95 border-2 border-pink-200 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-[#5c4033] shadow-sm">
+    <div id="pwaTipBanner" class="hidden dq-window px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-white">
       <div class="flex items-center gap-2">
         <span class="text-sm">📲</span>
-        <span id="pwaTipText">ブラウザメニューの <strong class="text-pink-500">「ホーム画面に追加」</strong> でアプリになるよ</span>
+        <span id="pwaTipText">ブラウザメニューの <strong class="text-yellow-300">「ホーム画面に追加」</strong> でアプリになるぞ！</span>
       </div>
-      <button id="closePwaTipBtn" type="button" class="p-1 text-[#8c6b5d] hover:text-[#5c4033] rounded-lg" aria-label="閉じる">✕</button>
+      <button id="closePwaTipBtn" type="button" class="p-1 text-slate-400 hover:text-white rounded" aria-label="閉じる">✕</button>
     </div>
 
     <!-- ヘッダー -->
     <header class="flex items-center justify-between py-1">
       <div class="flex items-center gap-2.5">
-        <!-- ゆるかわマスコットアイコン -->
-        <div class="w-11 h-11 rounded-2xl bg-[#ffe4ec] border-2 border-[#5c4033] flex items-center justify-center shadow-sm animate-float-soft shrink-0">
+        <!-- 王道RPGスライム風オリジナルマスコット -->
+        <div class="w-11 h-11 rounded-lg bg-[#080c18] border-2 border-white flex items-center justify-center shadow-md animate-slime shrink-0">
           <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
-            <circle cx="20" cy="18" r="8" fill="#ffffff" stroke="#5c4033" stroke-width="3"/>
-            <circle cx="44" cy="18" r="8" fill="#ffffff" stroke="#5c4033" stroke-width="3"/>
-            <circle cx="32" cy="36" r="21" fill="#ffffff" stroke="#5c4033" stroke-width="3"/>
-            <circle cx="25" cy="34" r="2.6" fill="#5c4033"/>
-            <circle cx="39" cy="34" r="2.6" fill="#5c4033"/>
-            <ellipse cx="19" cy="39" rx="4" ry="2.4" fill="#ff9ebb"/>
-            <ellipse cx="45" cy="39" rx="4" ry="2.4" fill="#ff9ebb"/>
-            <path d="M29 39 Q32 43 35 39" fill="none" stroke="#5c4033" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 7 C35 17 54 25 54 41 C54 53 45 57 32 57 C19 57 10 53 10 41 C10 25 29 17 32 7 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>
+            <ellipse cx="22" cy="30" rx="3" ry="5" fill="#bae6fd" opacity="0.7" transform="rotate(-18 22 30)"/>
+            <circle cx="24" cy="37" r="4.3" fill="#ffffff"/>
+            <circle cx="40" cy="37" r="4.3" fill="#ffffff"/>
+            <circle cx="25" cy="37" r="2.1" fill="#0f172a"/>
+            <circle cx="39" cy="37" r="2.1" fill="#0f172a"/>
+            <path d="M23 46 Q32 53 41 46" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="font-black text-base tracking-tight leading-none text-[#5c4033]">
-              ちいかわ風ビンゴ
+            <h1 class="font-black text-xl tracking-wider leading-none text-yellow-300 drop-shadow-[0_2px_0_rgba(0,0,0,0.9)]">
+              ビンゴ
             </h1>
-            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-pink-100 text-pink-500 border border-pink-300">LIVE</span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/25 text-sky-300 border border-sky-300">LIVE</span>
           </div>
-          <p id="syncStatusSub" class="text-[10px] text-[#8c6b5d] font-bold mt-0.5">リアルタイム同期対応</p>
+          <p id="syncStatusSub" class="text-[10px] text-slate-300 font-bold mt-0.5">リアルタイム同期対応</p>
         </div>
       </div>
 
       <!-- 右側アクションボタン群 -->
       <div class="flex items-center gap-1.5">
-        <button id="openQrModalBtn" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-2xl bg-[#e0f2fe] hover:bg-[#bae6fd] active:scale-95 border-2 border-[#5c4033] text-[#5c4033] text-xs font-black shadow-sm transition">
+        <button id="openQrModalBtn" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[#080c18] hover:bg-slate-800 active:scale-95 border-2 border-white text-yellow-300 text-xs font-bold shadow transition">
           <span>📱</span>
           <span>QR共有</span>
         </button>
 
-        <button id="soundToggleBtn" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-2xl bg-white hover:bg-pink-50 active:scale-95 border-2 border-[#5c4033] text-[#5c4033] text-xs font-black transition">
+        <button id="soundToggleBtn" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[#080c18] hover:bg-slate-800 active:scale-95 border-2 border-white text-white text-xs font-bold transition">
           <span id="soundIcon" class="text-sm">🔊</span>
           <span id="soundLabel" class="hidden sm:inline">音ON</span>
         </button>
       </div>
     </header>
 
-    <!-- モード切り替えタブ -->
-    <nav class="grid grid-cols-2 gap-1.5 p-1.5 bg-white/90 border-2 border-[#f5cfd9] rounded-3xl shadow-sm">
-      <button id="tabHostBtn" type="button" class="py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all bg-[#ff85a2] text-white border-2 border-[#5c4033] shadow-sm">
-        <span>🎰</span>
+    <!-- モード切り替えタブ（RPGコマンド風） -->
+    <nav class="grid grid-cols-2 gap-1.5 p-1.5 dq-window">
+      <button id="tabHostBtn" type="button" class="py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all bg-yellow-400 text-slate-950 border-2 border-white shadow">
+        <span>▶</span>
         <span>抽選機 (主催者)</span>
       </button>
-      <button id="tabPlayerBtn" type="button" class="py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all text-[#8c6b5d] hover:text-[#5c4033]">
+      <button id="tabPlayerBtn" type="button" class="py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all text-slate-300 hover:text-white">
         <span>🎫</span>
         <span>ビンゴカード</span>
       </button>
@@ -276,39 +275,39 @@
     <main id="hostView" class="flex flex-col gap-3">
 
       <!-- ルーム管理パネル -->
-      <section class="kawaii-card rounded-3xl p-3.5">
+      <section class="dq-window p-3.5">
         <!-- ルーム未作成時 -->
         <div id="hostNoRoomBox" class="flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-xs font-black text-pink-500 flex items-center gap-1">
+              <h2 class="text-xs font-bold text-yellow-300 flex items-center gap-1">
                 <span>📡</span>
-                <span>みんなで連動ルーム</span>
+                <span>リアルタイム連動ルーム</span>
               </h2>
-              <p class="text-[11px] text-[#7a5c4f] font-medium mt-0.5">ルームを作るとみんなのカードに抽選結果がとどくよ♪</p>
+              <p class="text-[11px] text-slate-200 mt-0.5">ルームをつくると 仲間のカードに 抽選結果が とどくぞ！</p>
             </div>
           </div>
-          <button id="createRoomBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl kawaii-btn-mint font-black text-sm transition flex items-center justify-center gap-1.5">
-            <span>✨</span>
+          <button id="createRoomBtn" type="button" class="w-full py-2.5 px-4 dq-btn-blue font-bold text-sm transition flex items-center justify-center gap-1.5">
+            <span>▶</span>
             <span>ルームを作成する（参加者と連動）</span>
           </button>
         </div>
 
         <!-- ルーム作成済み時 -->
         <div id="hostActiveRoomBox" class="hidden flex-col gap-2.5">
-          <div class="flex items-center justify-between bg-[#f0fdf4] border-2 border-emerald-300 rounded-2xl px-3 py-2">
+          <div class="flex items-center justify-between bg-slate-900/90 border-2 border-emerald-400 rounded-lg px-3 py-2">
             <div>
-              <span class="text-[10px] font-black text-emerald-600 flex items-center gap-1">
+              <span class="text-[10px] font-bold text-emerald-300 flex items-center gap-1">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>LIVE配信中・ルームコード</span>
+                <span>LIVE配信中・ふっかつのじゅもん(4桁)</span>
               </span>
-              <p id="hostRoomCodeDisplay" class="text-2xl font-black tracking-widest text-[#5c4033] leading-tight mt-0.5">----</p>
+              <p id="hostRoomCodeDisplay" class="text-2xl font-black tracking-widest text-yellow-300 leading-tight mt-0.5">----</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="hostShowQrQuickBtn" type="button" class="py-2 px-3 rounded-2xl bg-[#e0f2fe] hover:bg-[#bae6fd] active:scale-95 border-2 border-[#5c4033] text-[#5c4033] text-xs font-black shadow-sm transition">
+              <button id="hostShowQrQuickBtn" type="button" class="py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 border-2 border-white text-white text-xs font-bold shadow transition">
                 QR表示
               </button>
-              <button id="hostTestJoinBtn" type="button" class="py-2 px-3 rounded-2xl bg-[#fef9c3] hover:bg-[#fef08a] border-2 border-[#5c4033] text-[#5c4033] text-xs font-black transition">
+              <button id="hostTestJoinBtn" type="button" class="py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 border-2 border-white text-slate-950 text-xs font-bold transition">
                 テスト参加
               </button>
             </div>
@@ -317,42 +316,39 @@
       </section>
 
       <!-- 抽選ボール＆アクションエリア -->
-      <section class="kawaii-card rounded-3xl p-4 flex flex-col items-center relative overflow-hidden">
+      <section class="dq-window p-4 flex flex-col items-center relative overflow-hidden">
         <div class="w-full flex items-center justify-between mb-2">
-          <span id="drawnCountBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#ffe4ec] text-[#5c4033] border border-pink-300">
+          <span id="drawnCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-900 text-yellow-300 border border-white/70">
             抽選済: 0 / 75
           </span>
-          <span id="remainCountBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#e0f2fe] text-[#5c4033] border border-sky-300">
+          <span id="remainCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-900 text-sky-300 border border-white/70">
             残り 75 球
           </span>
         </div>
 
-        <!-- メイン抽選ボール（ちいかわ風みみ付きシルエット） -->
-        <div class="my-2 relative flex items-center justify-center pt-3">
-          <!-- ふわふわみみ装飾 -->
-          <div class="absolute top-0 left-3 w-11 h-11 rounded-full bg-white border-[3.5px] border-[#5c4033] shadow-sm"></div>
-          <div class="absolute top-0 right-3 w-11 h-11 rounded-full bg-white border-[3.5px] border-[#5c4033] shadow-sm"></div>
-          <div id="ballContainer" class="w-36 h-36 rounded-full bingo-ball flex flex-col items-center justify-center relative transition-transform z-10">
-            <div id="ballRing" class="w-28 h-28 rounded-full bingo-ball-ring text-pink-300 flex flex-col items-center justify-center bg-white">
-              <span id="ballLetter" class="text-sm font-black tracking-widest text-[#8c6b5d] leading-none mb-0.5">READY</span>
-              <span id="ballNumber" class="text-5xl font-black text-[#5c4033] leading-none tracking-tighter">--</span>
+        <!-- メイン抽選ボール（冒険のオーブ） -->
+        <div class="my-2 relative flex items-center justify-center">
+          <div id="ballContainer" class="w-36 h-36 rounded-full bingo-ball flex flex-col items-center justify-center relative transition-transform">
+            <div id="ballRing" class="w-28 h-28 rounded-full bingo-ball-ring text-amber-500 flex flex-col items-center justify-center bg-white">
+              <span id="ballLetter" class="text-sm font-black tracking-widest text-slate-500 leading-none mb-0.5">READY</span>
+              <span id="ballNumber" class="text-5xl font-black text-slate-950 leading-none tracking-tighter">--</span>
             </div>
           </div>
         </div>
 
         <!-- 抽選スタートボタン -->
-        <button id="drawBtn" type="button" class="w-full mt-2.5 py-3.5 px-6 rounded-2xl kawaii-btn-pink font-black text-lg transition flex items-center justify-center gap-2">
-          <span>🎲</span>
-          <span id="drawBtnText">くるくる抽選！（3秒）</span>
+        <button id="drawBtn" type="button" class="w-full mt-2.5 py-3.5 px-6 dq-btn-gold font-black text-lg transition flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span id="drawBtnText">抽選する！（3秒）</span>
         </button>
 
         <!-- Undo & リセット -->
         <div class="w-full grid grid-cols-2 gap-2 mt-3">
-          <button id="undoDrawBtn" type="button" disabled class="py-2.5 px-3 rounded-2xl bg-white hover:bg-amber-50 disabled:opacity-40 disabled:pointer-events-none border-2 border-[#f5cfd9] text-xs font-black text-[#5c4033] flex items-center justify-center gap-1 transition">
+          <button id="undoDrawBtn" type="button" disabled class="py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none border-2 border-white/70 text-xs font-bold text-white flex items-center justify-center gap-1 transition">
             <span>↩️</span>
             <span>1つ戻す</span>
           </button>
-          <button id="resetHostBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-200 text-xs font-black text-rose-500 flex items-center justify-center gap-1 transition">
+          <button id="resetHostBtn" type="button" class="py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-rose-950 border-2 border-rose-400 text-xs font-bold text-rose-300 flex items-center justify-center gap-1 transition">
             <span>🗑️</span>
             <span>リセット</span>
           </button>
@@ -360,29 +356,29 @@
       </section>
 
       <!-- 直近の履歴 -->
-      <section class="kawaii-card rounded-3xl p-3">
-        <h2 class="text-xs font-black text-[#5c4033] flex items-center gap-1.5 mb-2">
-          <span>🕒</span>
+      <section class="dq-window p-3">
+        <h2 class="text-xs font-bold text-yellow-300 flex items-center gap-1.5 mb-2">
+          <span>📜</span>
           <span>直近に出た番号（新しい順）</span>
         </h2>
         <div id="recentNumbersList" class="flex items-center gap-2 min-h-[38px] overflow-x-auto pb-0.5">
-          <span class="text-xs text-[#9e7f72] font-bold">まだ抽選されていないよ</span>
+          <span class="text-xs text-slate-400">まだ 抽選されていないようだ</span>
         </div>
       </section>
 
       <!-- 1〜75 出目一覧ボード -->
-      <section class="kawaii-card rounded-3xl p-3">
+      <section class="dq-window p-3">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-black text-[#5c4033]">📋 出目一覧ボード (1〜75)</h2>
-          <span class="text-[10px] text-[#8c6b5d] font-bold">タップで出現順を確認</span>
+          <h2 class="text-xs font-bold text-yellow-300">⚔️ 出目一覧ボード (1〜75)</h2>
+          <span class="text-[10px] text-slate-300">タップで出現順を確認</span>
         </div>
 
         <div class="grid grid-cols-5 gap-1.5 text-center">
-          <div class="py-1 rounded-xl bg-[#ff85a2] text-white font-black text-sm border-2 border-[#5c4033]">B</div>
-          <div class="py-1 rounded-xl bg-[#fde047] text-[#5c4033] font-black text-sm border-2 border-[#5c4033]">I</div>
-          <div class="py-1 rounded-xl bg-[#86efac] text-[#5c4033] font-black text-sm border-2 border-[#5c4033]">N</div>
-          <div class="py-1 rounded-xl bg-[#7dd3fc] text-[#5c4033] font-black text-sm border-2 border-[#5c4033]">G</div>
-          <div class="py-1 rounded-xl bg-[#d8b4fe] text-[#5c4033] font-black text-sm border-2 border-[#5c4033]">O</div>
+          <div class="py-1 rounded bg-red-600 text-white font-black text-sm border-2 border-white">B</div>
+          <div class="py-1 rounded bg-amber-400 text-slate-950 font-black text-sm border-2 border-white">I</div>
+          <div class="py-1 rounded bg-emerald-500 text-slate-950 font-black text-sm border-2 border-white">N</div>
+          <div class="py-1 rounded bg-sky-500 text-white font-black text-sm border-2 border-white">G</div>
+          <div class="py-1 rounded bg-purple-600 text-white font-black text-sm border-2 border-white">O</div>
 
           <div id="masterCol0" class="flex flex-col gap-1"></div>
           <div id="masterCol1" class="flex flex-col gap-1"></div>
@@ -399,16 +395,16 @@
     <main id="playerView" class="hidden flex-col gap-3">
 
       <!-- ルーム接続バー（未接続時はコード入力 / 接続時はライブ抽選モニター表示） -->
-      <section id="playerRoomPanel" class="kawaii-card rounded-3xl p-3">
+      <section id="playerRoomPanel" class="dq-window p-3">
         <!-- 未接続時の入力フォーム -->
         <div id="playerJoinForm" class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-[#5c4033]">🔗 主催者のルームに接続する</span>
-            <span class="text-[10px] text-[#8c6b5d] font-bold">未接続でも遊べるよ</span>
+            <span class="text-xs font-bold text-yellow-300">🔗 主催者のルームに接続する</span>
+            <span class="text-[10px] text-slate-300">未接続でも手動で遊べるぞ</span>
           </div>
           <div class="flex items-center gap-2">
-            <input id="joinRoomInput" type="text" inputmode="numeric" maxlength="4" placeholder="4桁の番号 (例: 1234)" class="w-full bg-[#fff8f2] border-2 border-pink-200 focus:border-[#ff85a2] rounded-2xl px-3 py-2 text-sm font-black tracking-widest text-[#5c4033] outline-none">
-            <button id="joinRoomBtn" type="button" class="shrink-0 py-2 px-4 rounded-2xl kawaii-btn-mint font-black text-xs transition">
+            <input id="joinRoomInput" type="text" inputmode="numeric" maxlength="4" placeholder="4桁の番号 (例: 1234)" class="w-full bg-slate-950 border-2 border-white/80 focus:border-yellow-300 rounded-lg px-3 py-2 text-sm font-black tracking-widest text-yellow-300 outline-none">
+            <button id="joinRoomBtn" type="button" class="shrink-0 py-2 px-4 dq-btn-blue font-bold text-xs transition">
               接続する
             </button>
           </div>
@@ -416,12 +412,12 @@
 
         <!-- 接続中のライブ受信モニター -->
         <div id="playerLiveMonitor" class="hidden flex-col gap-2">
-          <div class="flex items-center justify-between border-b-2 border-pink-100 pb-2">
+          <div class="flex items-center justify-between border-b-2 border-white/25 pb-2">
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span class="text-xs font-black text-emerald-600">ROOM: <span id="playerConnectedRoomCode">----</span></span>
+              <span class="text-xs font-bold text-emerald-300">ROOM: <span id="playerConnectedRoomCode" class="text-yellow-300">----</span></span>
             </div>
-            <button id="leaveRoomBtn" type="button" class="text-[11px] font-bold text-[#8c6b5d] hover:text-rose-500 underline">
+            <button id="leaveRoomBtn" type="button" class="text-[11px] font-bold text-slate-300 hover:text-rose-400 underline">
               切断する
             </button>
           </div>
@@ -429,75 +425,75 @@
           <!-- 最新の抽選番号＆直近履歴 -->
           <div class="flex items-center justify-between gap-2 pt-0.5">
             <div class="flex items-center gap-2.5">
-              <div id="liveLatestBadge" class="w-12 h-12 rounded-2xl bg-[#fff8f2] border-2 border-[#5c4033] flex flex-col items-center justify-center shadow-sm">
-                <span id="liveLatestLetter" class="text-[10px] font-black text-pink-500 leading-none">WAIT</span>
-                <span id="liveLatestNumber" class="text-xl font-black text-[#5c4033] leading-tight">--</span>
+              <div id="liveLatestBadge" class="w-12 h-12 rounded-lg bg-slate-900 border-2 border-yellow-300 flex flex-col items-center justify-center shadow">
+                <span id="liveLatestLetter" class="text-[10px] font-black text-yellow-300 leading-none">WAIT</span>
+                <span id="liveLatestNumber" class="text-xl font-black text-white leading-tight">--</span>
               </div>
               <div>
-                <p id="liveStatusHeadline" class="text-xs font-black text-[#5c4033]">主催者の抽選を待ってるよ...</p>
+                <p id="liveStatusHeadline" class="text-xs font-bold text-white">主催者の抽選を 待っている...</p>
                 <div id="liveRecentMiniList" class="flex items-center gap-1 mt-1 flex-wrap">
-                  <span class="text-[10px] text-[#8c6b5d]">履歴なし</span>
+                  <span class="text-[10px] text-slate-400">履歴なし</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- 自動穴あけON/OFFトグル -->
-          <div class="flex items-center justify-between bg-[#f0fdf4] rounded-2xl px-3 py-2 border-2 border-emerald-200 mt-1">
+          <div class="flex items-center justify-between bg-slate-900/90 rounded-lg px-3 py-2 border border-emerald-400/60 mt-1">
             <div>
-              <p class="text-xs font-black text-emerald-700">⚡ 出た番号の穴を自動で開ける</p>
-              <p class="text-[10px] text-emerald-600/80 font-bold">抽選と連動して自動でパンチされるよ</p>
+              <p class="text-xs font-bold text-emerald-300">⚡ 出た番号の穴を自動で開ける</p>
+              <p class="text-[10px] text-slate-300">抽選と連動して 自動で穴が開くぞ</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input id="autoPunchToggleCheckbox" type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-400"></div>
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
           </div>
 
           <!-- アシストON/OFFトグル -->
-          <div class="flex items-center justify-between bg-[#f0f9ff] rounded-2xl px-3 py-2 border-2 border-sky-200">
+          <div class="flex items-center justify-between bg-slate-900/90 rounded-lg px-3 py-2 border border-sky-400/50">
             <div>
-              <p class="text-xs font-black text-sky-700">✨ 出た番号の枠を光らせる</p>
-              <p class="text-[10px] text-sky-600/80 font-bold">手動モード時の見落とし防止アシスト</p>
+              <p class="text-xs font-bold text-sky-300">✨ 出た番号の枠を光らせる</p>
+              <p class="text-[10px] text-slate-300">手動モード時の 見落とし防止</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input id="assistToggleCheckbox" type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-400"></div>
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
             </label>
           </div>
         </div>
       </section>
 
       <!-- ステータスバナー (プレイ中 / REACH! / BINGO!!) -->
-      <div id="cardStatusBanner" class="rounded-3xl p-3 bg-white border-2 border-[#f5cfd9] flex items-center justify-between shadow-sm transition-all">
+      <div id="cardStatusBanner" class="dq-window p-3 flex items-center justify-between transition-all">
         <div>
-          <p class="text-[10px] font-black text-[#8c6b5d]">現在のステータス</p>
-          <p id="cardStatusText" class="text-base font-black text-[#5c4033] mt-0.5">🎯 プレイ中（数字をタップ）</p>
+          <p class="text-[10px] font-bold text-slate-300">現在のステータス</p>
+          <p id="cardStatusText" class="text-base font-bold text-white mt-0.5">▶ ぼうけん中（数字をタップ）</p>
         </div>
-        <div id="punchedSummaryBadge" class="px-3 py-1.5 rounded-2xl bg-[#ffe4ec] border-2 border-pink-300 text-xs font-black text-[#5c4033]">
+        <div id="punchedSummaryBadge" class="px-3 py-1.5 rounded bg-slate-900 border-2 border-yellow-300 text-xs font-bold text-yellow-300">
           穴: 1 / 25
         </div>
       </div>
 
       <!-- 5x5 ビンゴカード本体 -->
-      <section class="kawaii-card rounded-3xl p-3">
+      <section class="dq-window p-3">
         <div class="grid grid-cols-5 gap-1.5 mb-2 text-center">
-          <div class="py-1.5 rounded-2xl bg-[#ff85a2] text-white font-black text-lg border-2 border-[#5c4033] shadow-sm">B</div>
-          <div class="py-1.5 rounded-2xl bg-[#fde047] text-[#5c4033] font-black text-lg border-2 border-[#5c4033] shadow-sm">I</div>
-          <div class="py-1.5 rounded-2xl bg-[#86efac] text-[#5c4033] font-black text-lg border-2 border-[#5c4033] shadow-sm">N</div>
-          <div class="py-1.5 rounded-2xl bg-[#7dd3fc] text-[#5c4033] font-black text-lg border-2 border-[#5c4033] shadow-sm">G</div>
-          <div class="py-1.5 rounded-2xl bg-[#d8b4fe] text-[#5c4033] font-black text-lg border-2 border-[#5c4033] shadow-sm">O</div>
+          <div class="py-1.5 rounded-lg bg-red-600 text-white font-black text-lg border-2 border-white shadow">B</div>
+          <div class="py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-lg border-2 border-white shadow">I</div>
+          <div class="py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-lg border-2 border-white shadow">N</div>
+          <div class="py-1.5 rounded-lg bg-sky-500 text-white font-black text-lg border-2 border-white shadow">G</div>
+          <div class="py-1.5 rounded-lg bg-purple-600 text-white font-black text-lg border-2 border-white shadow">O</div>
         </div>
 
         <div id="bingoCardGrid" class="grid grid-cols-5 gap-1.5 aspect-square"></div>
 
-        <p class="text-[11px] text-[#8c6b5d] font-bold text-center mt-2.5">
-          💡 間違えてタップしたら、もう一度タップで戻せるよ
+        <p class="text-[11px] text-slate-300 text-center mt-2.5">
+          💡 間違えてタップしたら もう一度タップで 戻せるぞ
         </p>
       </section>
 
       <!-- 新しいカード作成ボタン -->
-      <button id="newCardBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-pink-50 active:scale-[0.98] border-2 border-[#5c4033] text-sm font-black text-[#5c4033] flex items-center justify-center gap-2 transition shadow-sm">
+      <button id="newCardBtn" type="button" class="w-full py-3.5 px-4 dq-window hover:bg-slate-900 active:scale-[0.98] text-sm font-bold text-white flex items-center justify-center gap-2 transition">
         <span>🔄</span>
         <span>新しいカードを作る（リセット）</span>
       </button>
@@ -508,47 +504,47 @@
   <!-- ==========================================
        QRコード共有モーダル
        ========================================== -->
-  <div id="qrModal" class="fixed inset-0 z-50 bg-[#5c4033]/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#fffbf5] border-[3px] border-[#5c4033] rounded-3xl max-w-sm w-full p-5 shadow-2xl animate-pop-in flex flex-col items-center">
+  <div id="qrModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="dq-window max-w-sm w-full p-5 animate-pop-in flex flex-col items-center">
       <div class="w-full flex items-center justify-between mb-3">
-        <h3 class="text-base font-black text-[#5c4033] flex items-center gap-1.5">
+        <h3 class="text-base font-bold text-yellow-300 flex items-center gap-1.5">
           <span>📱</span>
-          <span>QRコードでみんなに共有</span>
+          <span>QRコードで仲間に共有</span>
         </h3>
-        <button id="closeQrModalBtn" type="button" class="w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 border-2 border-[#5c4033] text-[#5c4033] flex items-center justify-center font-black">
+        <button id="closeQrModalBtn" type="button" class="w-8 h-8 rounded bg-slate-900 hover:bg-slate-800 border-2 border-white text-white flex items-center justify-center font-bold">
           ✕
         </button>
       </div>
 
       <!-- モード切り替えスイッチ -->
-      <div class="w-full grid grid-cols-2 gap-1 p-1 bg-white rounded-2xl border-2 border-pink-200 mb-3 text-xs font-black">
-        <button id="qrModeCardBtn" type="button" class="py-2 px-2 rounded-xl bg-[#ff85a2] text-white shadow-sm transition">
+      <div class="w-full grid grid-cols-2 gap-1 p-1 bg-slate-950 rounded-lg border-2 border-white/50 mb-3 text-xs font-bold">
+        <button id="qrModeCardBtn" type="button" class="py-2 px-2 rounded bg-yellow-400 text-slate-950 shadow transition">
           🎫 参加者用 (カード直行)
         </button>
-        <button id="qrModeNormalBtn" type="button" class="py-2 px-2 rounded-xl text-[#8c6b5d] hover:text-[#5c4033] transition">
+        <button id="qrModeNormalBtn" type="button" class="py-2 px-2 rounded text-slate-300 hover:text-white transition">
           🎰 通常URL
         </button>
       </div>
 
       <!-- ルームコード表示バッジ -->
-      <div id="qrRoomBadge" class="hidden w-full mb-3 py-1.5 px-3 rounded-2xl bg-[#f0fdf4] border-2 border-emerald-300 text-center">
-        <span class="text-xs font-black text-emerald-700">ルームコード <strong id="qrRoomCodeText" class="text-[#5c4033] text-sm tracking-widest">----</strong> に自動接続するよ！</span>
+      <div id="qrRoomBadge" class="hidden w-full mb-3 py-1.5 px-3 rounded-lg bg-emerald-950 border-2 border-emerald-400 text-center">
+        <span class="text-xs font-bold text-emerald-300">ルームコード <strong id="qrRoomCodeText" class="text-yellow-300 text-sm tracking-widest">----</strong> に自動接続するぞ！</span>
       </div>
 
       <!-- QRコード表示枠 -->
-      <div class="bg-white p-4 rounded-3xl border-2 border-pink-200 shadow-inner mb-3 flex items-center justify-center">
+      <div class="bg-white p-4 rounded-lg border-2 border-yellow-300 shadow-inner mb-3 flex items-center justify-center">
         <div id="qrcodeContainer"></div>
       </div>
 
-      <p id="qrModeDesc" class="text-xs text-pink-500 font-black text-center mb-3">
-        読み取ると最初から「ビンゴカード」が開くよ！
+      <p id="qrModeDesc" class="text-xs text-yellow-300 font-bold text-center mb-3">
+        読み取ると最初から「ビンゴカード」が開くぞ！
       </p>
 
       <!-- URL表示 & コピーボタン -->
-      <div class="w-full flex items-center gap-2 bg-white border-2 border-pink-200 rounded-2xl p-2">
-        <input id="shareUrlInput" type="text" readonly class="bg-transparent text-[11px] text-[#5c4033] font-bold w-full outline-none px-1 select-all" value="">
-        <button id="copyUrlBtn" type="button" class="shrink-0 py-2 px-3 rounded-xl bg-[#ff85a2] hover:bg-pink-400 active:scale-95 text-white text-xs font-black transition">
-          URLをコピー
+      <div class="w-full flex items-center gap-2 bg-slate-950 border-2 border-white/60 rounded-lg p-2">
+        <input id="shareUrlInput" type="text" readonly class="bg-transparent text-[11px] text-white w-full outline-none px-1 select-all" value="">
+        <button id="copyUrlBtn" type="button" class="shrink-0 py-2 px-3 rounded bg-sky-500 hover:bg-sky-400 active:scale-95 border border-white text-white text-xs font-bold transition">
+          コピー
         </button>
       </div>
     </div>
@@ -557,16 +553,16 @@
   <!-- ==========================================
        カスタム確認モーダル (alert / confirm 不使用)
        ========================================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 bg-[#5c4033]/50 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#fffbf5] border-[3px] border-[#5c4033] rounded-3xl max-w-xs w-full p-5 shadow-2xl animate-pop-in">
-      <h3 id="modalTitle" class="text-base font-black text-[#5c4033] mb-1.5">確認</h3>
-      <p id="modalMessage" class="text-xs text-[#7a5c4f] font-bold leading-relaxed mb-5">本当に実行しますか？</p>
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="dq-window max-w-xs w-full p-5 animate-pop-in">
+      <h3 id="modalTitle" class="text-base font-bold text-yellow-300 mb-1.5">確認</h3>
+      <p id="modalMessage" class="text-xs text-slate-200 leading-relaxed mb-5">本当に 実行しますか？</p>
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="modalCancelBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-200 text-xs font-black text-[#5c4033]">
-          キャンセル
+        <button id="modalCancelBtn" type="button" class="py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-white/70 text-xs font-bold text-white">
+          いいえ
         </button>
-        <button id="modalConfirmBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-[#ff85a2] hover:bg-pink-500 border-2 border-[#5c4033] text-xs font-black text-white shadow-sm">
-          実行する
+        <button id="modalConfirmBtn" type="button" class="py-2.5 px-3 rounded-lg bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-bold text-white shadow">
+          はい
         </button>
       </div>
     </div>
@@ -601,8 +597,8 @@
       if (!el) return;
       el.textContent = text;
       el.className = isError
-        ? 'text-[10px] text-rose-500 font-black mt-0.5'
-        : 'text-[10px] text-emerald-600 font-black mt-0.5';
+        ? 'text-[10px] text-rose-400 font-bold mt-0.5'
+        : 'text-[10px] text-emerald-300 font-bold mt-0.5';
     }
 
     async function initFirebase() {
@@ -833,7 +829,7 @@
     resizeConfetti();
 
     function launchConfetti() {
-      const colors = ['#ff85a2', '#fde047', '#86efac', '#7dd3fc', '#d8b4fe', '#fda4af'];
+      const colors = ['#facc15', '#38bdf8', '#ef4444', '#4ade80', '#c084fc', '#ffffff'];
       confettiParticles = [];
       for (let i = 0; i < 110; i++) {
         confettiParticles.push({
@@ -1077,7 +1073,7 @@
         subscribeHostRoom(code);
         updateHostRoomUI();
         sound.playPunch(true);
-        showToast(`🎉 ルーム <span class="text-pink-500 text-sm">${code}</span> を作ったよ！`);
+        showToast(`🎉 ルーム <span class="text-yellow-300 text-sm">${code}</span> を つくったぞ！`);
       } catch (err) {
         console.error(err);
         showToast('⚠️ ルーム作成に失敗しました');
@@ -1142,7 +1138,7 @@
 
         if (!isAuto) {
           sound.playPunch(true);
-          showToast(`✅ ルーム <span class="text-emerald-600 text-sm">${cleanCode}</span> に接続したよ！`);
+          showToast(`✅ ルーム <span class="text-emerald-300 text-sm">${cleanCode}</span> に 接続したぞ！`);
         }
 
         playerUnsubscribe = onSnapshot(ref, (docSnap) => {
@@ -1168,11 +1164,11 @@
             const hasOnCard = appState.cardNumbers.includes(latestNum);
             sound.playDrawConfirm();
             if (hasOnCard && appState.autoPunchEnabled) {
-              showToast(`🎯 <span class="text-pink-500 text-sm">${label}</span> の穴が自動で開いたよ！`);
+              showToast(`⚔️ <span class="text-yellow-300 text-sm">${label}</span> の 穴が ひらいた！`);
             } else if (hasOnCard) {
-              showToast(`🎯 <span class="text-pink-500 text-sm">${label}</span> があなたのカードにあるよ！`);
+              showToast(`🎯 <span class="text-yellow-300 text-sm">${label}</span> が カードに あらわれた！`);
             } else {
-              showToast(`📢 抽選結果: <span class="text-pink-500 text-sm">${label}</span>`);
+              showToast(`▶ 抽選結果: <span class="text-sky-300 text-sm">${label}</span> が あらわれた！`);
             }
           }
         }, (err) => {
@@ -1223,48 +1219,48 @@
       const miniList = document.getElementById('liveRecentMiniList');
 
       if (liveRoomData.isSpinning) {
-        latestBadge.className = 'w-12 h-12 rounded-2xl bg-[#fef9c3] border-2 border-[#5c4033] flex flex-col items-center justify-center animate-pulse';
+        latestBadge.className = 'w-12 h-12 rounded-lg bg-amber-500/20 border-2 border-yellow-300 flex flex-col items-center justify-center animate-pulse';
         latestLetter.textContent = 'SPIN';
-        latestLetter.className = 'text-[10px] font-black text-amber-600 leading-none';
+        latestLetter.className = 'text-[10px] font-black text-yellow-300 leading-none';
         latestNumber.textContent = '🎲';
-        latestNumber.className = 'text-xl font-black text-[#5c4033] leading-tight';
-        headline.textContent = '🎰 くるくる抽選中だよ...！';
-        headline.className = 'text-xs font-black text-pink-500 animate-pulse';
+        latestNumber.className = 'text-xl font-black text-white leading-tight';
+        headline.textContent = '▶ 主催者が 抽選している...！';
+        headline.className = 'text-xs font-bold text-yellow-300 animate-pulse';
       } else if (liveRoomData.drawnNumbers.length === 0) {
-        latestBadge.className = 'w-12 h-12 rounded-2xl bg-[#fff8f2] border-2 border-[#5c4033] flex flex-col items-center justify-center';
+        latestBadge.className = 'w-12 h-12 rounded-lg bg-slate-900 border-2 border-white/70 flex flex-col items-center justify-center';
         latestLetter.textContent = 'WAIT';
-        latestLetter.className = 'text-[10px] font-black text-[#8c6b5d] leading-none';
+        latestLetter.className = 'text-[10px] font-black text-slate-400 leading-none';
         latestNumber.textContent = '--';
-        latestNumber.className = 'text-xl font-black text-[#5c4033] leading-tight';
-        headline.textContent = '主催者の抽選を待ってるよ...';
-        headline.className = 'text-xs font-black text-[#5c4033]';
+        latestNumber.className = 'text-xl font-black text-white leading-tight';
+        headline.textContent = '主催者の抽選を 待っている...';
+        headline.className = 'text-xs font-bold text-slate-200';
       } else {
         const latest = liveRoomData.drawnNumbers[liveRoomData.drawnNumbers.length - 1];
         const info = getLetterForNumber(latest);
         const label = formatBingoNumber(latest);
-        latestBadge.className = 'w-12 h-12 rounded-2xl bg-white border-2 border-[#5c4033] flex flex-col items-center justify-center shadow-sm';
+        latestBadge.className = 'w-12 h-12 rounded-lg bg-white border-2 border-yellow-300 flex flex-col items-center justify-center shadow';
         latestLetter.textContent = `${info.letter}の`;
         latestLetter.className = `text-[10px] font-black ${info.colorClass} leading-none`;
         latestNumber.textContent = latest;
-        latestNumber.className = 'text-xl font-black text-[#5c4033] leading-tight';
+        latestNumber.className = 'text-xl font-black text-slate-950 leading-tight';
 
         const hasIt = appState.cardNumbers.includes(latest);
         headline.textContent = hasIt
-          ? (appState.autoPunchEnabled ? `⚡ 「${label}」が自動で開いたよ！` : `✨ 「${label}」がカードにあるよ！`)
+          ? (appState.autoPunchEnabled ? `⚔️ 「${label}」の 穴が ひらいた！` : `✨ 「${label}」が カードにあるぞ！`)
           : `最新出目: ${label}（全${liveRoomData.drawnNumbers.length}球目）`;
-        headline.className = hasIt ? 'text-xs font-black text-pink-500' : 'text-xs font-black text-[#5c4033]';
+        headline.className = hasIt ? 'text-xs font-bold text-yellow-300' : 'text-xs font-bold text-white';
       }
 
       miniList.innerHTML = '';
       if (liveRoomData.drawnNumbers.length === 0) {
-        miniList.innerHTML = '<span class="text-[10px] text-[#8c6b5d] font-bold">まだ抽選されていないよ</span>';
+        miniList.innerHTML = '<span class="text-[10px] text-slate-400">まだ 抽選されていない</span>';
       } else {
         const recent = [...liveRoomData.drawnNumbers].reverse().slice(0, 5);
         recent.forEach((n, idx) => {
           const chip = document.createElement('span');
           chip.className = idx === 0
-            ? 'px-1.5 py-0.5 rounded-lg bg-[#ff85a2] text-white border border-[#5c4033] font-black text-[10px]'
-            : 'px-1.5 py-0.5 rounded-lg bg-[#fff8f2] text-[#5c4033] border border-pink-200 font-bold text-[10px]';
+            ? 'px-1.5 py-0.5 rounded bg-yellow-400 text-slate-950 border border-white font-black text-[10px]'
+            : 'px-1.5 py-0.5 rounded bg-slate-900 text-slate-200 border border-white/40 font-bold text-[10px]';
           chip.textContent = formatBingoNumber(n);
           miniList.appendChild(chip);
         });
@@ -1306,16 +1302,16 @@
         playerView.classList.add('hidden');
         playerView.classList.remove('flex');
 
-        tabHostBtn.className = 'py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all bg-[#ff85a2] text-white border-2 border-[#5c4033] shadow-sm';
-        tabPlayerBtn.className = 'py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all text-[#8c6b5d] hover:text-[#5c4033]';
+        tabHostBtn.className = 'py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all bg-yellow-400 text-slate-950 border-2 border-white shadow';
+        tabPlayerBtn.className = 'py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all text-slate-300 hover:text-white';
       } else {
         playerView.classList.remove('hidden');
         playerView.classList.add('flex');
         hostView.classList.add('hidden');
         hostView.classList.remove('flex');
 
-        tabPlayerBtn.className = 'py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all bg-[#7dd3fc] text-[#5c4033] border-2 border-[#5c4033] shadow-sm';
-        tabHostBtn.className = 'py-2.5 px-2 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 transition-all text-[#8c6b5d] hover:text-[#5c4033]';
+        tabPlayerBtn.className = 'py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all bg-sky-400 text-slate-950 border-2 border-white shadow';
+        tabHostBtn.className = 'py-2.5 px-2 rounded-md font-bold text-sm flex items-center justify-center gap-1.5 transition-all text-slate-300 hover:text-white';
         renderPlayerCard(false);
       }
     }
@@ -1334,11 +1330,11 @@
       if (remain === 0) {
         drawBtn.disabled = true;
         drawBtn.classList.add('opacity-50', 'pointer-events-none');
-        drawBtnText.textContent = 'ぜんぶの番号を抽選したよ！';
+        drawBtnText.textContent = 'すべての番号を 抽選した！';
       } else {
         drawBtn.disabled = false;
         drawBtn.classList.remove('opacity-50', 'pointer-events-none');
-        if (!isDrawing) drawBtnText.textContent = 'くるくる抽選！（3秒）';
+        if (!isDrawing) drawBtnText.textContent = '抽選する！（3秒）';
       }
 
       if (!isDrawing) {
@@ -1348,9 +1344,9 @@
 
         if (totalDrawn === 0) {
           ballLetter.textContent = 'READY';
-          ballLetter.className = 'text-sm font-black tracking-widest text-[#8c6b5d] leading-none mb-0.5';
+          ballLetter.className = 'text-sm font-black tracking-widest text-slate-500 leading-none mb-0.5';
           ballNumber.textContent = '--';
-          ballRing.className = 'w-28 h-28 rounded-full bingo-ball-ring text-pink-300 flex flex-col items-center justify-center bg-white';
+          ballRing.className = 'w-28 h-28 rounded-full bingo-ball-ring text-amber-500 flex flex-col items-center justify-center bg-white';
         } else {
           const latest = appState.drawnNumbers[totalDrawn - 1];
           const info = getLetterForNumber(latest);
@@ -1364,18 +1360,18 @@
       const recentContainer = document.getElementById('recentNumbersList');
       recentContainer.innerHTML = '';
       if (totalDrawn === 0) {
-        recentContainer.innerHTML = '<span class="text-xs text-[#9e7f72] font-bold">まだ抽選されていないよ</span>';
+        recentContainer.innerHTML = '<span class="text-xs text-slate-400">まだ 抽選されていないようだ</span>';
       } else {
         const recent = [...appState.drawnNumbers].reverse().slice(0, 6);
         recent.forEach((num, idx) => {
           const info = getLetterForNumber(num);
           const badge = document.createElement('div');
-          badge.className = `shrink-0 px-2.5 py-1 rounded-2xl font-black text-xs flex items-center gap-0.5 shadow-sm ${
+          badge.className = `shrink-0 px-2.5 py-1 rounded font-bold text-xs flex items-center gap-0.5 shadow ${
             idx === 0
-              ? 'bg-[#ff85a2] text-white border-2 border-[#5c4033]'
-              : 'bg-[#fff8f2] text-[#5c4033] border-2 border-pink-200'
+              ? 'bg-yellow-400 text-slate-950 border-2 border-white'
+              : 'bg-slate-900 text-white border border-white/50'
           }`;
-          badge.innerHTML = `<span class="opacity-85">${info.letter}の</span><span class="text-sm">${num}</span>`;
+          badge.innerHTML = `<span class="opacity-85">${info.letter}の</span><span class="text-sm font-black">${num}</span>`;
           recentContainer.appendChild(badge);
         });
       }
@@ -1392,20 +1388,20 @@
           cell.type = 'button';
           cell.textContent = num;
           cell.className = isDrawn
-            ? `py-1.5 rounded-xl font-black text-xs transition active:scale-95 ${
+            ? `py-1.5 rounded font-black text-xs transition active:scale-95 ${
                 isLatest
-                  ? 'bg-[#fde047] text-[#5c4033] border-2 border-[#5c4033] shadow-sm'
-                  : 'bg-[#ff85a2] text-white border border-[#5c4033]/50 shadow-sm'
+                  ? 'bg-yellow-400 text-slate-950 border-2 border-white shadow'
+                  : 'bg-red-600 text-white border border-white/70 shadow-sm'
               }`
-            : 'py-1.5 rounded-xl font-bold text-xs bg-[#fff8f2] text-[#b89b8e] border border-pink-100';
+            : 'py-1.5 rounded font-bold text-xs bg-slate-900/80 text-slate-500 border border-slate-700';
 
           cell.addEventListener('click', () => {
             const label = formatBingoNumber(num);
             if (isDrawn) {
               const order = appState.drawnNumbers.indexOf(num) + 1;
-              showToast(`✅ <span class="text-pink-500">${label}</span> は <span class="text-emerald-600 text-sm">#${order}番目</span> に出たよ！`);
+              showToast(`✅ <span class="text-yellow-300">${label}</span> は <span class="text-emerald-300 text-sm">#${order}番目</span> に あらわれた！`);
             } else {
-              showToast(`⏳ <span class="text-[#8c6b5d]">${label}</span> はまだ出ていないよ`);
+              showToast(`⏳ <span class="text-slate-300">${label}</span> は まだ出ていない`);
             }
           });
 
@@ -1527,19 +1523,19 @@
       document.getElementById('punchedSummaryBadge').textContent = `穴: ${punchedSet.size} / 25`;
 
       if (bingoCount > 0) {
-        statusBanner.className = 'rounded-3xl p-3 bg-gradient-to-r from-[#fde047] via-[#fda4af] to-[#ff85a2] border-2 border-[#5c4033] flex items-center justify-between shadow-md';
-        statusText.className = 'text-lg font-black text-[#5c4033] mt-0.5';
-        statusText.textContent = `🎉 ヤッター！BINGO!! (${bingoCount}ライン)`;
+        statusBanner.className = 'dq-window p-3 flex items-center justify-between transition-all !bg-gradient-to-r from-amber-500 to-yellow-400 !border-white';
+        statusText.className = 'text-lg font-black text-slate-950 mt-0.5';
+        statusText.textContent = `★ ファンファーレ！BINGO!! (${bingoCount}ライン)`;
       } else if (reachCount > 0) {
-        statusBanner.className = 'rounded-3xl p-3 bg-[#fef9c3] border-2 border-[#f59e0b] flex items-center justify-between shadow-sm';
-        statusText.className = 'text-lg font-black text-amber-700 mt-0.5';
-        statusText.textContent = `✨ リーチだよ!! (あと1つ × ${reachCount}列)`;
+        statusBanner.className = 'dq-window p-3 flex items-center justify-between transition-all !border-yellow-300';
+        statusText.className = 'text-lg font-bold text-yellow-300 mt-0.5';
+        statusText.textContent = `▶ リーチ！ あと1つ × ${reachCount}列`;
       } else {
-        statusBanner.className = 'rounded-3xl p-3 bg-white border-2 border-[#f5cfd9] flex items-center justify-between shadow-sm';
-        statusText.className = 'text-base font-black text-[#5c4033] mt-0.5';
+        statusBanner.className = 'dq-window p-3 flex items-center justify-between transition-all';
+        statusText.className = 'text-base font-bold text-white mt-0.5';
         statusText.textContent = (liveRoomData.connected && appState.autoPunchEnabled)
-          ? '⚡ 自動穴あけON（抽選で自動で開くよ）'
-          : '🎯 プレイ中（数字をタップしてね）';
+          ? '⚡ 自動穴あけON（抽選で自動で開くぞ）'
+          : '▶ ぼうけん中（数字をタップ）';
       }
 
       if (triggerEffects) {
@@ -1565,12 +1561,12 @@
         const btn = document.createElement('button');
         btn.type = 'button';
 
-        let baseClasses = 'rounded-2xl font-black flex flex-col items-center justify-center transition-all duration-150 select-none relative overflow-hidden ';
+        let baseClasses = 'rounded-lg font-black flex flex-col items-center justify-center transition-all duration-150 select-none relative overflow-hidden ';
 
         if (isFree) {
           baseClasses += isBingoCell
             ? 'cell-bingo-line text-xs tracking-wider'
-            : 'bg-gradient-to-br from-[#fef08a] to-[#fda4af] text-[#5c4033] border-2 border-[#5c4033] text-xs tracking-wider shadow-inner';
+            : 'bg-gradient-to-b from-yellow-300 to-amber-500 text-slate-950 border-2 border-white text-xs tracking-wider shadow';
           btn.className = baseClasses;
           btn.innerHTML = `<span class="text-xs leading-none">★</span><span>FREE</span>`;
         } else {
@@ -1581,31 +1577,31 @@
           } else if (showAssist) {
             baseClasses += 'cell-drawn-assist text-2xl';
           } else if (isReachWait) {
-            baseClasses += 'cell-reach-wait text-2xl border-2 border-amber-400';
+            baseClasses += 'cell-reach-wait text-2xl border-2 border-yellow-300';
           } else {
-            baseClasses += 'bg-white hover:bg-pink-50 text-[#5c4033] border-2 border-pink-200 text-2xl shadow-sm active:scale-95';
+            baseClasses += 'bg-[#182240] hover:bg-[#23325c] text-white border-2 border-white/60 text-2xl shadow-sm active:scale-95';
           }
           btn.className = baseClasses;
           btn.textContent = val;
 
           if (isBingoCell) {
             const tag = document.createElement('span');
-            tag.className = 'absolute top-0.5 right-1.5 text-[10px] font-black text-[#5c4033] leading-none';
+            tag.className = 'absolute top-0.5 right-1.5 text-[10px] font-black text-slate-950 leading-none';
             tag.textContent = '★';
             btn.appendChild(tag);
           } else if (isPunched) {
             const tag = document.createElement('span');
-            tag.className = 'absolute top-0.5 right-1.5 text-[10px] font-black text-white/95 leading-none';
-            tag.textContent = '♥';
+            tag.className = 'absolute top-0.5 right-1.5 text-[10px] font-black text-white leading-none';
+            tag.textContent = '✓';
             btn.appendChild(tag);
           } else if (showAssist) {
             const tag = document.createElement('span');
-            tag.className = 'absolute top-1 right-1.5 text-[9px] font-black text-sky-600 leading-none';
+            tag.className = 'absolute top-1 right-1.5 text-[9px] font-black text-sky-200 leading-none';
             tag.textContent = 'HIT!';
             btn.appendChild(tag);
           } else if (isReachWait) {
             const tag = document.createElement('span');
-            tag.className = 'absolute top-1 right-1.5 text-[9px] font-black text-rose-500 leading-none';
+            tag.className = 'absolute top-1 right-1.5 text-[9px] font-black text-red-700 leading-none';
             tag.textContent = 'REACH';
             btn.appendChild(tag);
           }
@@ -1673,23 +1669,23 @@
       const roomCodeText = document.getElementById('qrRoomCodeText');
 
       if (qrIsCardMode) {
-        cardBtn.className = 'py-2 px-2 rounded-xl bg-[#ff85a2] text-white shadow-sm transition';
-        normalBtn.className = 'py-2 px-2 rounded-xl text-[#8c6b5d] hover:text-[#5c4033] transition';
+        cardBtn.className = 'py-2 px-2 rounded bg-yellow-400 text-slate-950 shadow transition';
+        normalBtn.className = 'py-2 px-2 rounded text-slate-300 hover:text-white transition';
         if (activeRoom) {
           roomBadge.classList.remove('hidden');
           roomCodeText.textContent = activeRoom;
-          desc.textContent = '読み取ると自動でルーム接続＆ビンゴカードが開くよ！';
+          desc.textContent = '読み取ると自動でルーム接続＆ビンゴカードが開くぞ！';
         } else {
           roomBadge.classList.add('hidden');
-          desc.textContent = '読み取ると最初から「ビンゴカード」が開くよ！';
+          desc.textContent = '読み取ると最初から「ビンゴカード」が開くぞ！';
         }
-        desc.className = 'text-xs text-pink-500 font-black text-center mb-3';
+        desc.className = 'text-xs text-yellow-300 font-bold text-center mb-3';
       } else {
         roomBadge.classList.add('hidden');
-        normalBtn.className = 'py-2 px-2 rounded-xl bg-[#fde047] text-[#5c4033] shadow-sm transition';
-        cardBtn.className = 'py-2 px-2 rounded-xl text-[#8c6b5d] hover:text-[#5c4033] transition';
-        desc.textContent = 'アプリのトップ画面（抽選機モード）が開くよ';
-        desc.className = 'text-xs text-amber-600 font-black text-center mb-3';
+        normalBtn.className = 'py-2 px-2 rounded bg-sky-400 text-slate-950 shadow transition';
+        cardBtn.className = 'py-2 px-2 rounded text-slate-300 hover:text-white transition';
+        desc.textContent = 'アプリのトップ画面（抽選機モード）が開くぞ';
+        desc.className = 'text-xs text-sky-300 font-bold text-center mb-3';
       }
 
       const container = document.getElementById('qrcodeContainer');
