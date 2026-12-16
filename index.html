@@ -341,7 +341,7 @@
   </div>
 
   <!-- メインコンテナ -->
-  <div class="w-full max-w-md px-3.5 pt-2 flex flex-col gap-3">
+  <div id="appContainer" class="w-full max-w-md lg:max-w-5xl px-3.5 pt-2 flex flex-col gap-3">
 
     <!-- Androidアプリ内ブラウザ検知 → Chrome誘導バナー -->
     <div id="openChromeBanner" class="hidden ff6-window px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] text-white">
@@ -421,204 +421,231 @@
     <!-- ==========================================
          MODE 1: 抽選機 (主催者用)
          ========================================== -->
-    <main id="hostView" class="flex flex-col gap-3">
+    <main id="hostView" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
 
-      <!-- ルーム管理パネル -->
-      <section class="ff6-window p-3.5">
-        <!-- ルーム未作成時 -->
-        <div id="hostNoRoomBox" class="flex flex-col gap-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xs font-bold text-sky-200 flex items-center gap-1">
-                <span>✦</span>
-                <span>リアルタイム連動ルーム</span>
-              </h2>
-              <p class="text-[11px] text-slate-200 mt-0.5">ルームを作成するとパーティ全員のカードへ自動配信されます</p>
+      <!-- 左カラム（PC/プロジェクター時：ルーム管理・メイン抽選機・直近履歴） -->
+      <div class="lg:col-span-5 flex flex-col gap-3">
+
+        <!-- ルーム管理パネル -->
+        <section class="ff6-window p-3.5">
+          <!-- ルーム未作成時 -->
+          <div id="hostNoRoomBox" class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xs font-bold text-sky-200 flex items-center gap-1">
+                  <span>✦</span>
+                  <span>リアルタイム連動ルーム</span>
+                </h2>
+                <p class="text-[11px] text-slate-200 mt-0.5">ルームを作成するとパーティ全員のカードへ自動配信されます</p>
+              </div>
+            </div>
+            <button id="createRoomBtn" type="button" class="w-full py-2.5 px-4 ff6-btn-crystal font-bold text-sm transition flex items-center justify-center gap-1.5">
+              <span>☞</span>
+              <span>ルームを作成する（参加者と連動）</span>
+            </button>
+          </div>
+
+          <!-- ルーム作成済み時 -->
+          <div id="hostActiveRoomBox" class="hidden flex-col gap-2.5">
+            <div class="flex items-center justify-between bg-[#0a1238]/90 border-2 border-sky-300/80 rounded px-3 py-2">
+              <div>
+                <span class="text-[10px] font-bold text-sky-200 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>LIVE配信中・ルームコード</span>
+                </span>
+                <p id="hostRoomCodeDisplay" class="text-2xl font-black tracking-widest text-yellow-200 leading-tight mt-0.5">----</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="hostShowQrQuickBtn" type="button" class="py-2 px-3 rounded bg-sky-600 hover:bg-sky-500 active:scale-95 border-2 border-slate-200 text-white text-xs font-bold shadow transition">
+                  QR表示
+                </button>
+                <button id="hostTestJoinBtn" type="button" class="py-2 px-3 rounded bg-amber-400 hover:bg-amber-300 border-2 border-white text-slate-950 text-xs font-bold transition" style="text-shadow:none">
+                  テスト参加
+                </button>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button id="recreateRoomBtn" type="button" class="py-1 px-2.5 rounded bg-[#0a1238] hover:bg-rose-950 border border-rose-300/70 text-[11px] font-bold text-rose-200 transition">
+                🆕 新しいルーム番号を作り直す
+              </button>
             </div>
           </div>
-          <button id="createRoomBtn" type="button" class="w-full py-2.5 px-4 ff6-btn-crystal font-bold text-sm transition flex items-center justify-center gap-1.5">
-            <span>☞</span>
-            <span>ルームを作成する（参加者と連動）</span>
-          </button>
-        </div>
+        </section>
 
-        <!-- ルーム作成済み時 -->
-        <div id="hostActiveRoomBox" class="hidden flex-col gap-2.5">
-          <div class="flex items-center justify-between bg-[#0a1238]/90 border-2 border-sky-300/80 rounded px-3 py-2">
-            <div>
-              <span class="text-[10px] font-bold text-sky-200 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>LIVE配信中・ルームコード</span>
+        <!-- 抽選ボール＆アクションエリア -->
+        <section class="ff6-window p-4 flex flex-col items-center relative overflow-hidden">
+          <!-- 使用番号の上限設定バー (75〜99) -->
+          <div class="w-full flex items-center justify-between gap-2 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2 mb-3">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-sky-100 leading-tight">🔢 使用する番号の上限 (75〜99)</p>
+              <p id="maxNumberHintText" class="text-[10px] text-sky-200/75 mt-0.5">1〜75（抽選開始前のみ変更可）</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="maxNumDecBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 disabled:opacity-40 disabled:pointer-events-none border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">−</button>
+              <input id="maxNumInput" type="number" min="75" max="99" inputmode="numeric" class="w-12 h-7 bg-[#060b24] border border-yellow-200/80 disabled:opacity-50 rounded text-center text-xs font-black text-yellow-200 outline-none" value="75">
+              <button id="maxNumIncBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 disabled:opacity-40 disabled:pointer-events-none border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">＋</button>
+            </div>
+          </div>
+
+          <div class="w-full flex items-center justify-between gap-1.5 flex-wrap mb-2">
+            <span id="drawnCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#0a1238]/90 text-yellow-200 border border-slate-300/70">
+              抽選済: 0 / 75
+            </span>
+            <span id="hostReachCountBadge" class="hidden text-xs font-black px-2.5 py-1 rounded bg-[#0a1238]/90 text-amber-200 border border-amber-300/70">
+              🔥 リーチ: 0人
+            </span>
+            <span id="remainCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#0a1238]/90 text-sky-200 border border-slate-300/70">
+              残り 75 球
+            </span>
+          </div>
+
+          <!-- メイン抽選ボール（魔石クリスタルオーブ） -->
+          <div class="my-2 relative flex items-center justify-center">
+            <div id="ballContainer" class="w-36 h-36 lg:w-44 lg:h-44 rounded-full bingo-ball flex flex-col items-center justify-center relative transition-transform">
+              <div id="ballRing" class="w-28 h-28 lg:w-36 lg:h-36 rounded-full bingo-ball-ring text-sky-400 flex flex-col items-center justify-center bg-white" style="text-shadow:none">
+                <span id="ballLetter" class="text-sm lg:text-lg font-black tracking-widest text-slate-500 leading-none mb-0.5">READY</span>
+                <span id="ballNumber" class="text-5xl lg:text-6xl font-black text-slate-950 leading-none tracking-tighter">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 抽選スタートボタン -->
+          <button id="drawBtn" type="button" class="w-full mt-2.5 py-3.5 px-6 ff6-btn-gold font-black text-lg transition flex items-center justify-center gap-2">
+            <span>☞</span>
+            <span id="drawBtnText">抽選する！（3秒）</span>
+          </button>
+          <p class="hidden lg:block text-[10px] text-sky-200/80 mt-1.5">⌨️ PC司会ヒント：Spaceキーでも抽選できます</p>
+
+          <!-- 高速抽選 & 音声読み上げトグル -->
+          <div class="w-full grid grid-cols-2 gap-2 mt-2.5">
+            <button id="fastDrawToggleBtn" type="button" class="py-2 px-2.5 rounded bg-[#0a1238]/90 hover:bg-blue-950 border border-slate-300/60 text-[11px] font-bold text-sky-100 flex items-center justify-between gap-1 transition">
+              <span>⚡ 高速(1秒)</span>
+              <span id="fastDrawBadge" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200" style="text-shadow:none">OFF</span>
+            </button>
+            <button id="speechToggleBtn" type="button" class="py-2 px-2.5 rounded bg-[#0a1238]/90 hover:bg-blue-950 border border-slate-300/60 text-[11px] font-bold text-sky-100 flex items-center justify-between gap-1 transition">
+              <span>🗣️ 読み上げ</span>
+              <span id="speechBadge" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200" style="text-shadow:none">OFF</span>
+            </button>
+          </div>
+
+          <!-- Undo & リセット -->
+          <div class="w-full grid grid-cols-2 gap-2 mt-2.5">
+            <button id="undoDrawBtn" type="button" disabled class="py-2.5 px-3 rounded bg-[#0a1238]/90 hover:bg-blue-950 disabled:opacity-40 disabled:pointer-events-none border-2 border-slate-300/70 text-xs font-bold text-white flex items-center justify-center gap-1 transition">
+              <span>↩️</span>
+              <span>1つ戻す</span>
+            </button>
+            <button id="resetHostBtn" type="button" class="py-2.5 px-3 rounded bg-[#0a1238]/90 hover:bg-rose-950 border-2 border-rose-300/80 text-xs font-bold text-rose-200 flex items-center justify-center gap-1 transition">
+              <span>🔄</span>
+              <span>ゲームをリセット</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 直近の履歴 -->
+        <section class="ff6-window p-3">
+          <h2 class="text-xs font-bold text-sky-200 flex items-center gap-1.5 mb-2">
+            <span>✦</span>
+            <span>直近に出た番号（新しい順）</span>
+          </h2>
+          <div id="recentNumbersList" class="flex items-center gap-2 min-h-[38px] overflow-x-auto pb-0.5">
+            <span class="text-xs text-sky-200/70">まだ抽選されていません</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右カラム（PC/プロジェクター時：ビンゴ順くじ抽選会・出目一覧ボード） -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+
+        <!-- 🏆 参加者 ＆ ビンゴ順くじ抽選会パネル（ルーム作成後に表示） -->
+        <section id="hostLotterySection" class="hidden ff6-window p-3.5 flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-sky-200/35 pb-2">
+            <h2 class="text-xs font-bold text-yellow-200 flex items-center gap-1.5">
+              <span>🎁</span>
+              <span>ビンゴ順 くじ抽選会</span>
+            </h2>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="hostParticipantCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0a1238] text-sky-200 border border-sky-300/60">
+                参加: 0人
               </span>
-              <p id="hostRoomCodeDisplay" class="text-2xl font-black tracking-widest text-yellow-200 leading-tight mt-0.5">----</p>
+              <span id="hostLotteryRangeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0a1238] text-yellow-200 border border-yellow-300/60">
+                くじ: 1〜0番
+              </span>
+              <button id="copyWinnersBtn" type="button" disabled class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-600 disabled:opacity-40 disabled:pointer-events-none text-white border border-slate-200/80 transition">
+                📋 結果コピー
+              </button>
+            </div>
+          </div>
+
+          <!-- 参加人数（くじ本数）の主催者手動調整バー -->
+          <div class="flex items-center justify-between gap-2 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-sky-100 leading-tight">👥 参加人数（くじ本数）</p>
+              <p id="hostParticipantSubText" class="text-[10px] text-sky-200/75 mt-0.5">接続中: 0台（自動連動）</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="participantDecBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">−</button>
+              <input id="participantCountInput" type="number" min="1" max="500" inputmode="numeric" class="w-14 h-7 bg-[#060b24] border border-yellow-200/80 rounded text-center text-xs font-black text-yellow-200 outline-none" value="1">
+              <button id="participantIncBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">＋</button>
+              <button id="participantAutoBtn" type="button" class="px-2 h-7 rounded bg-sky-700 hover:bg-sky-600 border border-slate-200/80 text-[10px] font-bold text-white" title="接続台数に自動連動へ戻す">自動</button>
+            </div>
+          </div>
+
+          <!-- くじ番号設定バー（1〜99 ＋ 不足分は自動で参加賞） -->
+          <div class="flex flex-col gap-1.5 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-bold text-sky-100 leading-tight">🎯 当たり番号設定（1〜99 / 残りは参加賞）</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="hostShowQrQuickBtn" type="button" class="py-2 px-3 rounded bg-sky-600 hover:bg-sky-500 active:scale-95 border-2 border-slate-200 text-white text-xs font-bold shadow transition">
-                QR表示
-              </button>
-              <button id="hostTestJoinBtn" type="button" class="py-2 px-3 rounded bg-amber-400 hover:bg-amber-300 border-2 border-white text-slate-950 text-xs font-bold transition" style="text-shadow:none">
-                テスト参加
+              <input id="lotterySpecInput" type="text" placeholder="空欄=1〜人数 / 例: 1-15 や 1-10,50,99" class="w-full h-8 bg-[#060b24] border border-slate-300/70 focus:border-yellow-200 disabled:opacity-50 rounded px-2.5 text-xs font-bold text-yellow-200 outline-none">
+              <button id="lotterySpecSaveBtn" type="button" class="shrink-0 px-3 h-8 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 text-white text-xs font-bold">
+                設定
               </button>
             </div>
+            <p id="lotteryPoolSummary" class="text-[10px] text-sky-200/85">内訳: 番号 0本 / 参加賞 0本</p>
           </div>
-          <div class="flex justify-end">
-            <button id="recreateRoomBtn" type="button" class="py-1 px-2.5 rounded bg-[#0a1238] hover:bg-rose-950 border border-rose-300/70 text-[11px] font-bold text-rose-200 transition">
-              🆕 新しいルーム番号を作り直す
-            </button>
-          </div>
-        </div>
-      </section>
 
-      <!-- 🏆 参加者 ＆ ビンゴ順くじ抽選会パネル（ルーム作成後に表示） -->
-      <section id="hostLotterySection" class="hidden ff6-window p-3.5 flex-col gap-2.5">
-        <div class="flex items-center justify-between border-b border-sky-200/35 pb-2">
-          <h2 class="text-xs font-bold text-yellow-200 flex items-center gap-1.5">
-            <span>🎁</span>
-            <span>ビンゴ順 くじ抽選会</span>
-          </h2>
-          <div class="flex items-center gap-1.5">
-            <span id="hostParticipantCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0a1238] text-sky-200 border border-sky-300/60">
-              参加: 0人
-            </span>
-            <span id="hostLotteryRangeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#0a1238] text-yellow-200 border border-yellow-300/60">
-              くじ: 1〜0番
-            </span>
-          </div>
-        </div>
-
-        <!-- 参加人数（くじ本数）の主催者手動調整バー -->
-        <div class="flex items-center justify-between gap-2 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2">
-          <div class="min-w-0">
-            <p class="text-[11px] font-bold text-sky-100 leading-tight">👥 参加人数（くじ本数）</p>
-            <p id="hostParticipantSubText" class="text-[10px] text-sky-200/75 mt-0.5">接続中: 0台（自動連動）</p>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="participantDecBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">−</button>
-            <input id="participantCountInput" type="number" min="1" max="500" inputmode="numeric" class="w-14 h-7 bg-[#060b24] border border-yellow-200/80 rounded text-center text-xs font-black text-yellow-200 outline-none" value="1">
-            <button id="participantIncBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">＋</button>
-            <button id="participantAutoBtn" type="button" class="px-2 h-7 rounded bg-sky-700 hover:bg-sky-600 border border-slate-200/80 text-[10px] font-bold text-white" title="接続台数に自動連動へ戻す">自動</button>
-          </div>
-        </div>
-
-        <!-- くじ番号設定バー（1〜99 ＋ 不足分は自動で参加賞） -->
-        <div class="flex flex-col gap-1.5 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] font-bold text-sky-100 leading-tight">🎯 当たり番号設定（1〜99 / 残りは参加賞）</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="lotterySpecInput" type="text" placeholder="空欄=1〜人数 / 例: 1-15 や 1-10,50,99" class="w-full h-8 bg-[#060b24] border border-slate-300/70 focus:border-yellow-200 disabled:opacity-50 rounded px-2.5 text-xs font-bold text-yellow-200 outline-none">
-            <button id="lotterySpecSaveBtn" type="button" class="shrink-0 px-3 h-8 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none border border-slate-200 text-white text-xs font-bold">
-              設定
-            </button>
-          </div>
-          <p id="lotteryPoolSummary" class="text-[10px] text-sky-200/85">内訳: 番号 0本 / 参加賞 0本</p>
-        </div>
-
-        <!-- アプリ不使用者向けの主催者代理くじ引きボタン -->
-        <button id="hostProxyLotteryBtn" type="button" class="w-full py-2.5 px-3 ff6-btn-gold font-black text-xs transition flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none">
-          <span>🎟️</span>
-          <span id="hostProxyLotteryBtnText">代理でくじを引く（アプリ不使用者用）</span>
-        </button>
-
-        <div id="hostWinnersList" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto">
-          <p class="text-[11px] text-sky-200/75 text-center py-2">まだビンゴ達成者はいません（ビンゴした順に自動で並びます）</p>
-        </div>
-      </section>
-
-      <!-- 抽選ボール＆アクションエリア -->
-      <section class="ff6-window p-4 flex flex-col items-center relative overflow-hidden">
-        <!-- 使用番号の上限設定バー (75〜99) -->
-        <div class="w-full flex items-center justify-between gap-2 bg-[#0a1238]/85 border border-sky-300/45 rounded px-2.5 py-2 mb-3">
-          <div class="min-w-0">
-            <p class="text-[11px] font-bold text-sky-100 leading-tight">🔢 使用する番号の上限 (75〜99)</p>
-            <p id="maxNumberHintText" class="text-[10px] text-sky-200/75 mt-0.5">1〜75（抽選開始前のみ変更可）</p>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="maxNumDecBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 disabled:opacity-40 disabled:pointer-events-none border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">−</button>
-            <input id="maxNumInput" type="number" min="75" max="99" inputmode="numeric" class="w-12 h-7 bg-[#060b24] border border-yellow-200/80 disabled:opacity-50 rounded text-center text-xs font-black text-yellow-200 outline-none" value="75">
-            <button id="maxNumIncBtn" type="button" class="w-7 h-7 rounded bg-blue-950 hover:bg-blue-900 disabled:opacity-40 disabled:pointer-events-none border border-slate-300/70 text-white font-black text-sm flex items-center justify-center">＋</button>
-          </div>
-        </div>
-
-        <div class="w-full flex items-center justify-between mb-2">
-          <span id="drawnCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#0a1238]/90 text-yellow-200 border border-slate-300/70">
-            抽選済: 0 / 75
-          </span>
-          <span id="remainCountBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-[#0a1238]/90 text-sky-200 border border-slate-300/70">
-            残り 75 球
-          </span>
-        </div>
-
-        <!-- メイン抽選ボール（魔石クリスタルオーブ） -->
-        <div class="my-2 relative flex items-center justify-center">
-          <div id="ballContainer" class="w-36 h-36 rounded-full bingo-ball flex flex-col items-center justify-center relative transition-transform">
-            <div id="ballRing" class="w-28 h-28 rounded-full bingo-ball-ring text-sky-400 flex flex-col items-center justify-center bg-white" style="text-shadow:none">
-              <span id="ballLetter" class="text-sm font-black tracking-widest text-slate-500 leading-none mb-0.5">READY</span>
-              <span id="ballNumber" class="text-5xl font-black text-slate-950 leading-none tracking-tighter">--</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 抽選スタートボタン -->
-        <button id="drawBtn" type="button" class="w-full mt-2.5 py-3.5 px-6 ff6-btn-gold font-black text-lg transition flex items-center justify-center gap-2">
-          <span>☞</span>
-          <span id="drawBtnText">抽選する！（3秒）</span>
-        </button>
-
-        <!-- Undo & リセット -->
-        <div class="w-full grid grid-cols-2 gap-2 mt-3">
-          <button id="undoDrawBtn" type="button" disabled class="py-2.5 px-3 rounded bg-[#0a1238]/90 hover:bg-blue-950 disabled:opacity-40 disabled:pointer-events-none border-2 border-slate-300/70 text-xs font-bold text-white flex items-center justify-center gap-1 transition">
-            <span>↩️</span>
-            <span>1つ戻す</span>
+          <!-- アプリ不使用者向けの主催者代理くじ引きボタン -->
+          <button id="hostProxyLotteryBtn" type="button" class="w-full py-2.5 px-3 ff6-btn-gold font-black text-xs transition flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none">
+            <span>🎟️</span>
+            <span id="hostProxyLotteryBtnText">代理でくじを引く（アプリ不使用者用）</span>
           </button>
-          <button id="resetHostBtn" type="button" class="py-2.5 px-3 rounded bg-[#0a1238]/90 hover:bg-rose-950 border-2 border-rose-300/80 text-xs font-bold text-rose-200 flex items-center justify-center gap-1 transition">
-            <span>🔄</span>
-            <span>ゲームをリセット</span>
-          </button>
-        </div>
-      </section>
 
-      <!-- 直近の履歴 -->
-      <section class="ff6-window p-3">
-        <h2 class="text-xs font-bold text-sky-200 flex items-center gap-1.5 mb-2">
-          <span>✦</span>
-          <span>直近に出た番号（新しい順）</span>
-        </h2>
-        <div id="recentNumbersList" class="flex items-center gap-2 min-h-[38px] overflow-x-auto pb-0.5">
-          <span class="text-xs text-sky-200/70">まだ抽選されていません</span>
-        </div>
-      </section>
+          <div id="hostWinnersList" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto">
+            <p class="text-[11px] text-sky-200/75 text-center py-2">まだビンゴ達成者はいません（ビンゴした順に自動で並びます）</p>
+          </div>
+        </section>
 
-      <!-- 1〜75 出目一覧ボード -->
-      <section class="ff6-window p-3">
-        <div class="flex items-center justify-between mb-2">
-          <h2 id="masterBoardTitle" class="text-xs font-bold text-sky-200">✦ 出目一覧ボード (1〜75)</h2>
-          <span class="text-[10px] text-sky-100/80">タップで出現順を確認</span>
-        </div>
+        <!-- 1〜75 出目一覧ボード -->
+        <section class="ff6-window p-3">
+          <div class="flex items-center justify-between mb-2">
+            <h2 id="masterBoardTitle" class="text-xs font-bold text-sky-200">✦ 出目一覧ボード (1〜75)</h2>
+            <span class="text-[10px] text-sky-100/80">タップで出現順を確認</span>
+          </div>
 
-        <div class="grid grid-cols-5 gap-1.5 text-center">
-          <div class="py-1 rounded bg-red-700 text-white font-black text-sm border-2 border-slate-200">B</div>
-          <div class="py-1 rounded bg-amber-400 text-slate-950 font-black text-sm border-2 border-slate-200" style="text-shadow:none">I</div>
-          <div class="py-1 rounded bg-emerald-500 text-slate-950 font-black text-sm border-2 border-slate-200" style="text-shadow:none">N</div>
-          <div class="py-1 rounded bg-sky-500 text-white font-black text-sm border-2 border-slate-200">G</div>
-          <div class="py-1 rounded bg-purple-600 text-white font-black text-sm border-2 border-slate-200">O</div>
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            <div class="py-1 rounded bg-red-700 text-white font-black text-sm lg:text-base border-2 border-slate-200">B</div>
+            <div class="py-1 rounded bg-amber-400 text-slate-950 font-black text-sm lg:text-base border-2 border-slate-200" style="text-shadow:none">I</div>
+            <div class="py-1 rounded bg-emerald-500 text-slate-950 font-black text-sm lg:text-base border-2 border-slate-200" style="text-shadow:none">N</div>
+            <div class="py-1 rounded bg-sky-500 text-white font-black text-sm lg:text-base border-2 border-slate-200">G</div>
+            <div class="py-1 rounded bg-purple-600 text-white font-black text-sm lg:text-base border-2 border-slate-200">O</div>
 
-          <div id="masterCol0" class="flex flex-col gap-1"></div>
-          <div id="masterCol1" class="flex flex-col gap-1"></div>
-          <div id="masterCol2" class="flex flex-col gap-1"></div>
-          <div id="masterCol3" class="flex flex-col gap-1"></div>
-          <div id="masterCol4" class="flex flex-col gap-1"></div>
-        </div>
-      </section>
+            <div id="masterCol0" class="flex flex-col gap-1"></div>
+            <div id="masterCol1" class="flex flex-col gap-1"></div>
+            <div id="masterCol2" class="flex flex-col gap-1"></div>
+            <div id="masterCol3" class="flex flex-col gap-1"></div>
+            <div id="masterCol4" class="flex flex-col gap-1"></div>
+          </div>
+        </section>
+      </div>
     </main>
 
     <!-- ==========================================
          MODE 2: ビンゴカード (参加者用)
          ========================================== -->
-    <main id="playerView" class="hidden flex-col gap-3">
+    <main id="playerView" class="hidden flex-col gap-2">
 
       <!-- ルーム接続バー（未接続時はコード入力 / 接続時はライブ抽選モニター表示） -->
-      <section id="playerRoomPanel" class="ff6-window p-3">
+      <section id="playerRoomPanel" class="ff6-window p-2.5">
         <!-- 未接続時の入力フォーム -->
         <div id="playerJoinForm" class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
@@ -635,10 +662,10 @@
         </div>
 
         <!-- 接続中のライブ受信モニター -->
-        <div id="playerLiveMonitor" class="hidden flex-col gap-2">
-          <div class="flex items-center justify-between border-b border-sky-200/35 pb-2 gap-2">
+        <div id="playerLiveMonitor" class="hidden flex-col gap-1.5">
+          <div class="flex items-center justify-between border-b border-sky-200/35 pb-1.5 gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               <span class="text-xs font-bold text-sky-200">ROOM: <span id="playerConnectedRoomCode" class="text-yellow-200">----</span></span>
               <span id="playerRoomCountBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0a1238] text-sky-200 border border-sky-300/50">0人参加</span>
             </div>
@@ -654,13 +681,13 @@
 
           <!-- 最新の抽選番号＆直近履歴 -->
           <div class="flex items-center justify-between gap-2 pt-0.5">
-            <div class="flex items-center gap-2.5">
-              <div id="liveLatestBadge" class="w-12 h-12 rounded bg-[#0a1238] border-2 border-slate-200 flex flex-col items-center justify-center shadow">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="liveLatestBadge" class="w-11 h-11 shrink-0 rounded bg-[#0a1238] border-2 border-slate-200 flex flex-col items-center justify-center shadow">
                 <span id="liveLatestLetter" class="text-[10px] font-black text-sky-200 leading-none">WAIT</span>
-                <span id="liveLatestNumber" class="text-xl font-black text-white leading-tight">--</span>
+                <span id="liveLatestNumber" class="text-lg font-black text-white leading-tight">--</span>
               </div>
-              <div>
-                <p id="liveStatusHeadline" class="text-xs font-bold text-white">主催者の抽選を待っています...</p>
+              <div class="min-w-0">
+                <p id="liveStatusHeadline" class="text-xs font-bold text-white truncate">主催者の抽選を待っています...</p>
                 <div id="liveRecentMiniList" class="flex items-center gap-1 mt-1 flex-wrap">
                   <span class="text-[10px] text-sky-200/70">履歴なし</span>
                 </div>
@@ -668,45 +695,44 @@
             </div>
           </div>
 
-          <!-- 自動穴あけON/OFFトグル -->
-          <div class="flex items-center justify-between bg-[#0a1238]/80 rounded px-3 py-2 border border-sky-300/50 mt-1">
-            <div>
-              <p class="text-xs font-bold text-emerald-300">⚡ 出た番号の穴を自動で開ける</p>
-              <p class="text-[10px] text-sky-100/80">抽選と連動して自動でパンチされます</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="autoPunchToggleCheckbox" type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+          <!-- 自動穴あけ ＆ アシスト コンパクト1行トグルバー -->
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <label id="autoPunchPill" class="flex items-center justify-between bg-[#0a1238]/85 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-emerald-400/60 cursor-pointer transition">
+              <span class="text-[11px] font-bold text-emerald-200 truncate">⚡ 自動穴あけ</span>
+              <input id="autoPunchToggleCheckbox" type="checkbox" checked class="sr-only">
+              <span id="autoPunchPillState" class="shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500 text-slate-950" style="text-shadow:none">ON</span>
             </label>
-          </div>
-
-          <!-- アシストON/OFFトグル -->
-          <div class="flex items-center justify-between bg-[#0a1238]/80 rounded px-3 py-2 border border-sky-300/40">
-            <div>
-              <p class="text-xs font-bold text-sky-200">✨ 出た番号の枠を光らせる</p>
-              <p class="text-[10px] text-sky-100/80">手動モード時の見落とし防止アシスト</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input id="assistToggleCheckbox" type="checkbox" checked class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+            <label id="assistPill" class="flex items-center justify-between bg-[#0a1238]/85 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-sky-400/50 cursor-pointer transition">
+              <span class="text-[11px] font-bold text-sky-200 truncate">✨ 光アシスト</span>
+              <input id="assistToggleCheckbox" type="checkbox" checked class="sr-only">
+              <span id="assistPillState" class="shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-400 text-slate-950" style="text-shadow:none">ON</span>
             </label>
           </div>
         </div>
       </section>
 
       <!-- ステータスバナー (プレイ中 / REACH! / BINGO!!) -->
-      <div id="cardStatusBanner" class="ff6-window p-3 flex items-center justify-between transition-all">
-        <div>
-          <p class="text-[10px] font-bold text-sky-200">STATUS</p>
-          <p id="cardStatusText" class="text-base font-bold text-white mt-0.5">☞ プレイ中（数字をタップ）</p>
+      <div id="cardStatusBanner" class="ff6-window px-3 py-2 flex items-center justify-between transition-all">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold text-sky-200 leading-none">STATUS</p>
+          <p id="cardStatusText" class="text-sm font-bold text-white mt-0.5 truncate">☞ プレイ中（数字をタップ）</p>
         </div>
-        <div id="punchedSummaryBadge" class="px-3 py-1.5 rounded bg-[#0a1238]/90 border-2 border-slate-200 text-xs font-bold text-yellow-200">
+        <div id="punchedSummaryBadge" class="shrink-0 ml-2 px-2.5 py-1 rounded bg-[#0a1238]/90 border-2 border-slate-200 text-xs font-bold text-yellow-200">
           穴: 1 / 25
         </div>
       </div>
 
+      <!-- ビンゴ順位登録フォールバック（通信競合時の保険ボタン） -->
+      <div id="bingoClaimRetryBox" class="hidden ff6-window p-2.5 flex-col gap-2 !border-yellow-300">
+        <p id="bingoClaimRetryText" class="text-[11px] font-bold text-yellow-200 text-center">⚠️ ビンゴ順位の送信が混み合っています。下のボタンでくじ抽選会に参加してください</p>
+        <button id="bingoClaimRetryBtn" type="button" class="w-full py-2 px-3 ff6-btn-gold font-black text-xs transition flex items-center justify-center gap-1.5">
+          <span>🏆</span>
+          <span>ビンゴを申告してくじに参加する</span>
+        </button>
+      </div>
+
       <!-- 🎁 参加者用 くじ抽選会パネル（ビンゴ達成後に自動表示） -->
-      <section id="playerLotteryPanel" class="hidden ff6-window p-3.5 flex-col gap-2.5 !border-yellow-200">
+      <section id="playerLotteryPanel" class="hidden ff6-window p-3 flex-col gap-2 !border-yellow-200">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-yellow-200">🎁 ビンゴ達成！くじ抽選会</span>
           <span id="playerRankBadge" class="text-[11px] font-black px-2 py-0.5 rounded bg-yellow-300 text-slate-950" style="text-shadow:none">
@@ -715,7 +741,7 @@
         </div>
 
         <!-- 待機中表示（前の順位の人が引くのを待っている） -->
-        <div id="playerLotteryWaitBox" class="hidden bg-[#0a1238]/90 border border-sky-300/60 rounded p-3 text-center">
+        <div id="playerLotteryWaitBox" class="hidden bg-[#0a1238]/90 border border-sky-300/60 rounded p-2.5 text-center">
           <p id="playerLotteryWaitText" class="text-xs font-bold text-sky-100">前の順位の人がくじを引くのを待っています...</p>
         </div>
 
@@ -726,14 +752,14 @@
             <span class="text-[10px] font-black text-sky-600">KUJI</span>
             <span id="playerLotterySpinNum" class="text-4xl font-black text-slate-950 leading-none">--</span>
           </div>
-          <button id="drawLotteryBtn" type="button" class="w-full py-3 px-4 ff6-btn-gold font-black text-base transition flex items-center justify-center gap-2">
+          <button id="drawLotteryBtn" type="button" class="w-full py-2.5 px-4 ff6-btn-gold font-black text-base transition flex items-center justify-center gap-2">
             <span>☞</span>
             <span id="drawLotteryBtnText">🎁 くじを引く！</span>
           </button>
         </div>
 
         <!-- くじ確定結果 -->
-        <div id="playerLotteryResultBox" class="hidden bg-gradient-to-b from-[#1e3a8a] to-[#0a1238] border-2 border-yellow-300 rounded p-3 text-center">
+        <div id="playerLotteryResultBox" class="hidden bg-gradient-to-b from-[#1e3a8a] to-[#0a1238] border-2 border-yellow-300 rounded p-2.5 text-center">
           <p class="text-[11px] font-bold text-sky-200">あなたのくじ番号</p>
           <p id="playerLotteryResultNum" class="text-4xl font-black text-yellow-300 tracking-wider my-1">1番</p>
           <p id="playerLotteryResultSub" class="text-[10px] text-sky-100/80">主催者画面にも結果が送信されました！</p>
@@ -741,13 +767,13 @@
       </section>
 
       <!-- 5x5 ビンゴカード本体 -->
-      <section id="bingoCardSection" class="ff6-window p-3 relative overflow-visible">
-        <div class="grid grid-cols-5 gap-1.5 mb-2 text-center">
-          <div class="py-1.5 rounded bg-red-700 text-white font-black text-lg border-2 border-slate-200 shadow">B</div>
-          <div class="py-1.5 rounded bg-amber-400 text-slate-950 font-black text-lg border-2 border-slate-200 shadow" style="text-shadow:none">I</div>
-          <div class="py-1.5 rounded bg-emerald-500 text-slate-950 font-black text-lg border-2 border-slate-200 shadow" style="text-shadow:none">N</div>
-          <div class="py-1.5 rounded bg-sky-500 text-white font-black text-lg border-2 border-slate-200 shadow">G</div>
-          <div class="py-1.5 rounded bg-purple-600 text-white font-black text-lg border-2 border-slate-200 shadow">O</div>
+      <section id="bingoCardSection" class="ff6-window p-2.5 relative overflow-visible">
+        <div class="grid grid-cols-5 gap-1.5 mb-1.5 text-center">
+          <div class="py-1 rounded bg-red-700 text-white font-black text-base border-2 border-slate-200 shadow">B</div>
+          <div class="py-1 rounded bg-amber-400 text-slate-950 font-black text-base border-2 border-slate-200 shadow" style="text-shadow:none">I</div>
+          <div class="py-1 rounded bg-emerald-500 text-slate-950 font-black text-base border-2 border-slate-200 shadow" style="text-shadow:none">N</div>
+          <div class="py-1 rounded bg-sky-500 text-white font-black text-base border-2 border-slate-200 shadow">G</div>
+          <div class="py-1 rounded bg-purple-600 text-white font-black text-base border-2 border-slate-200 shadow">O</div>
         </div>
 
         <div id="bingoCardWrap" class="relative aspect-square">
@@ -756,7 +782,7 @@
           <div id="cardFxLayer" class="absolute inset-0 pointer-events-none z-30 overflow-visible"></div>
         </div>
 
-        <p class="text-[11px] text-sky-100/80 text-center mt-2.5">
+        <p id="cardHelpText" class="text-[11px] text-sky-100/80 text-center mt-2">
           💡 間違えてタップした場合は、もう一度タップすると戻せます
         </p>
       </section>
@@ -952,18 +978,18 @@
     }
 
     // ==========================================
-    // 2. PWA Manifest 動的登録 (iOS/Android対応)
+    // 2. PWA Manifest 動的登録 (FF6風 魔導クリスタル対応)
     // ==========================================
     (function registerDynamicManifest() {
       try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='64' fill='%23ffffff'/%3E%3Ctext x='90' y='80' font-family='sans-serif' font-weight='900' font-size='22' fill='%23ef4444' text-anchor='middle'%3EBINGO%3C/text%3E%3Ctext x='90' y='122' font-family='sans-serif' font-weight='900' font-size='38' fill='%230f172a' text-anchor='middle'%3ELIVE%3C/text%3E%3C/svg%3E";
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230c1438'/%3E%3C/linearGradient%3E%3ClinearGradient id='cr' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e0f2fe'/%3E%3Cstop offset='50%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='32' fill='url(%23bg)'/%3E%3Crect x='10' y='10' width='160' height='160' rx='24' fill='none' stroke='%23e2e8f0' stroke-width='6'/%3E%3Cpolygon points='90,24 134,90 90,156 46,90' fill='url(%23cr)' stroke='%23ffffff' stroke-width='4'/%3E%3Cpolygon points='90,24 112,90 90,156 90,90' fill='%23ffffff' opacity='0.28'/%3E%3C/svg%3E";
         const manifest = {
-          name: "BINGO PARTY LIVE - リアルタイム同期ビンゴ",
-          short_name: "BINGO LIVE",
+          name: "ビンゴ | リアルタイム同期ビンゴ",
+          short_name: "ビンゴ",
           start_url: window.location.href,
           display: "standalone",
-          background_color: "#0f172a",
-          theme_color: "#0f172a",
+          background_color: "#090d1f",
+          theme_color: "#0f1738",
           icons: [
             { src: iconSvg, sizes: "180x180", type: "image/svg+xml" },
             { src: iconSvg, sizes: "512x512", type: "image/svg+xml" }
@@ -980,6 +1006,15 @@
     // ==========================================
     // 3. トースト通知 & 効果音エンジン
     // ==========================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     let toastTimer = null;
     function showToast(htmlMessage) {
       const toast = document.getElementById('toast');
@@ -1294,6 +1329,8 @@
     let appState = {
       activeTab: 'host',
       muted: false,
+      fastDrawMode: false,
+      speechEnabled: false,
       hostRoomCode: null,
       playerRoomCode: null,
       playerName: '',
@@ -1310,6 +1347,8 @@
       prevReachCount: 0,
       hidePwaTip: false
     };
+
+    let lastSyncedPlayerStatus = { roomCode: null, version: null, reachCount: -1, bingoCount: -1 };
 
     // 参加者側がリアルタイム受信しているルームの最新データ
     let liveRoomData = {
@@ -1333,6 +1372,7 @@
     };
 
     let isClaimingBingo = false;
+    let bingoClaimFailed = false;
     let isDrawingLottery = false;
 
     let hostUnsubscribe = null;
@@ -1597,7 +1637,9 @@
       appState.prevReachCount = 0;
       appState.playerRoomBoundCode = roomCode;
       appState.playerGameVersion = newVersion;
+      bingoClaimFailed = false;
       saveState();
+      updateBingoClaimRetryUI();
       if (showNotification) {
         sound.playPunch(true);
         showToast(`🔄 新しいカード（1〜${clampMaxNumber(maxNum)}）が配られました！`);
@@ -1806,101 +1848,160 @@
       });
     }
 
-    // 参加者をルームに登録（ニックネーム未設定なら「プレイヤーN」を自動付与）
+    // 参加者をルームに登録（ドット記法updateDocで一斉アクセス時の競合ゼロ化＋リトライ）
     async function registerPlayerInRoom(roomCode, requestedName = '') {
       if (!db || !currentUser || !roomCode) return;
       const uid = currentUser.uid;
       const cleanRequested = String(requestedName || '').trim().slice(0, 12);
       const ref = getRoomDocRef(roomCode);
-      try {
-        const assignedName = await runTransaction(db, async (tx) => {
-          const snap = await tx.get(ref);
-          if (!snap.exists()) return null;
-          const data = snap.data();
-          const players = (data.players && typeof data.players === 'object') ? { ...data.players } : {};
-          const existing = players[uid];
-          let finalName = cleanRequested || (existing && existing.name) || appState.playerName || '';
-          if (!finalName) {
-            const count = Object.keys(players).length;
-            finalName = `プレイヤー${count + 1}`;
-          }
-          players[uid] = {
-            name: finalName,
-            joinedAt: (existing && existing.joinedAt) ? existing.joinedAt : Date.now()
-          };
 
-          // すでにビンゴ達成者リストに自分がいる場合は名前も同期更新
-          const winners = Array.isArray(data.bingoWinners) ? data.bingoWinners.map(w => (
-            w.uid === uid ? { ...w, name: finalName } : w
-          )) : [];
+      const existing = liveRoomData.players && liveRoomData.players[uid];
+      let finalName = cleanRequested || (existing && existing.name) || appState.playerName || '';
+      if (!finalName) {
+        const count = Object.keys(liveRoomData.players || {}).length;
+        finalName = `プレイヤー${count + 1}`;
+      }
+      const joinedAt = (existing && existing.joinedAt) ? existing.joinedAt : Date.now();
 
-          tx.update(ref, {
-            players,
-            bingoWinners: winners,
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await updateDoc(ref, {
+            [`players.${uid}`]: {
+              name: finalName,
+              joinedAt,
+              reachCount: (existing && typeof existing.reachCount === 'number') ? existing.reachCount : 0,
+              bingoCount: (existing && typeof existing.bingoCount === 'number') ? existing.bingoCount : 0,
+              statusVersion: (existing && typeof existing.statusVersion === 'number') ? existing.statusVersion : (appState.playerGameVersion || 1)
+            },
             updatedAt: serverTimestamp()
           });
-          return finalName;
-        });
-
-        if (assignedName) {
-          appState.playerName = assignedName;
+          appState.playerName = finalName;
           saveState();
           updatePlayerNameUI();
+          break;
+        } catch (err) {
+          console.error(`Register player attempt ${attempt} error:`, err);
+          if (attempt < 3) {
+            await new Promise(r => setTimeout(r, 250 * attempt + Math.floor(Math.random() * 250)));
+          }
         }
-      } catch (err) {
-        console.error("Register player error:", err);
+      }
+
+      // すでにビンゴ達成者リストに自分がいる場合のみ名前も同期更新
+      if (Array.isArray(liveRoomData.bingoWinners) && liveRoomData.bingoWinners.some(w => w.uid === uid && w.name !== finalName)) {
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(ref);
+              if (!snap.exists()) return;
+              const data = snap.data();
+              const winners = Array.isArray(data.bingoWinners) ? data.bingoWinners.map(w => (
+                w.uid === uid ? { ...w, name: finalName } : w
+              )) : [];
+              tx.update(ref, {
+                bingoWinners: winners,
+                updatedAt: serverTimestamp()
+              });
+            });
+            break;
+          } catch (err) {
+            console.error(`Sync winner name attempt ${attempt} error:`, err);
+            if (attempt < 3) {
+              await new Promise(r => setTimeout(r, 250 * attempt + Math.floor(Math.random() * 250)));
+            }
+          }
+        }
       }
     }
 
-    // ビンゴ達成順をFirestoreへトランザクション登録
-    async function claimBingoRankIfNeeded() {
+    function updateBingoClaimRetryUI() {
+      const box = document.getElementById('bingoClaimRetryBox');
+      const btn = document.getElementById('bingoClaimRetryBtn');
+      if (!box) return;
+      const { bingoCount } = evaluateCardLines();
+      const alreadyRegistered = !!(currentUser && Array.isArray(liveRoomData.bingoWinners) && liveRoomData.bingoWinners.some(w => w.uid === currentUser.uid));
+      const shouldShow = bingoCount > 0 && liveRoomData.connected && !!currentUser && !alreadyRegistered && bingoClaimFailed;
+      if (shouldShow) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        if (btn) btn.disabled = isClaimingBingo;
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    // ビンゴ達成順をFirestoreへトランザクション登録（同時ビンゴ競合に強い自動リトライ＋フォールバック対応）
+    async function claimBingoRankIfNeeded(manualTrigger = false) {
       if (!db || !currentUser || !liveRoomData.connected || !appState.playerRoomCode) return;
       if (isClaimingBingo) return;
       const uid = currentUser.uid;
-      if (liveRoomData.bingoWinners.some(w => w.uid === uid)) return;
+      if (liveRoomData.bingoWinners.some(w => w.uid === uid)) {
+        bingoClaimFailed = false;
+        updateBingoClaimRetryUI();
+        return;
+      }
 
       isClaimingBingo = true;
+      updateBingoClaimRetryUI();
       const ref = getRoomDocRef(appState.playerRoomCode);
+      const maxAttempts = 5;
+
       try {
-        const result = await runTransaction(db, async (tx) => {
-          const snap = await tx.get(ref);
-          if (!snap.exists()) return null;
-          const data = snap.data();
-          const players = (data.players && typeof data.players === 'object') ? { ...data.players } : {};
-          const winners = Array.isArray(data.bingoWinners) ? [...data.bingoWinners] : [];
-          if (winners.some(w => w.uid === uid)) return null;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            const result = await runTransaction(db, async (tx) => {
+              const snap = await tx.get(ref);
+              if (!snap.exists()) return null;
+              const data = snap.data();
+              const players = (data.players && typeof data.players === 'object') ? { ...data.players } : {};
+              const winners = Array.isArray(data.bingoWinners) ? [...data.bingoWinners] : [];
+              if (winners.some(w => w.uid === uid)) return { alreadyExists: true };
 
-          let playerName = (players[uid] && players[uid].name) || appState.playerName;
-          if (!playerName) {
-            playerName = `プレイヤー${Object.keys(players).length + 1}`;
-            players[uid] = { name: playerName, joinedAt: Date.now() };
+              let playerName = (players[uid] && players[uid].name) || appState.playerName;
+              if (!playerName) {
+                playerName = `プレイヤー${Object.keys(players).length + 1}`;
+                players[uid] = { name: playerName, joinedAt: Date.now() };
+              }
+
+              const rank = winners.length + 1;
+              winners.push({
+                uid,
+                name: playerName,
+                rank,
+                bingoAt: Date.now(),
+                lotNumber: null,
+                lotDrawnAt: null
+              });
+
+              tx.update(ref, {
+                [`players.${uid}`]: players[uid] || { name: playerName, joinedAt: Date.now() },
+                bingoWinners: winners,
+                updatedAt: serverTimestamp()
+              });
+              return { rank, playerName };
+            });
+
+            bingoClaimFailed = false;
+            if (result && !result.alreadyExists) {
+              showToast(`🏆 <span class="text-yellow-200 text-sm">${result.rank}位</span> でビンゴ達成！くじ抽選会に参加しました`);
+            }
+            return;
+          } catch (err) {
+            console.error(`Claim bingo rank attempt ${attempt} error:`, err);
+            if (attempt < maxAttempts) {
+              await new Promise(r => setTimeout(r, 250 * attempt + Math.floor(Math.random() * 350)));
+            } else {
+              bingoClaimFailed = true;
+              if (manualTrigger) {
+                showToast('⚠️ 通信が混み合っています。少し待ってから再度お試しください');
+              }
+            }
           }
-
-          const rank = winners.length + 1;
-          winners.push({
-            uid,
-            name: playerName,
-            rank,
-            bingoAt: Date.now(),
-            lotNumber: null,
-            lotDrawnAt: null
-          });
-
-          tx.update(ref, {
-            players,
-            bingoWinners: winners,
-            updatedAt: serverTimestamp()
-          });
-          return { rank, playerName };
-        });
-
-        if (result) {
-          showToast(`🏆 <span class="text-yellow-200 text-sm">${result.rank}位</span> でビンゴ達成！くじ抽選会に参加しました`);
         }
-      } catch (err) {
-        console.error("Claim bingo rank error:", err);
       } finally {
         isClaimingBingo = false;
+        updateBingoClaimRetryUI();
       }
     }
 
@@ -1991,9 +2092,111 @@
       modal.classList.remove('flex');
     }
 
+    // 参加者のリーチ/ビンゴ状態を軽量にFirestoreへ同期（主催者画面のリーチ人数表示用）
+    async function syncPlayerReachStatusIfNeeded(reachCount, bingoCount) {
+      if (!db || !currentUser || !liveRoomData.connected || !appState.playerRoomCode) return;
+      const roomCode = appState.playerRoomCode;
+      const version = appState.playerGameVersion || 1;
+      if (
+        lastSyncedPlayerStatus.roomCode === roomCode &&
+        lastSyncedPlayerStatus.version === version &&
+        lastSyncedPlayerStatus.reachCount === reachCount &&
+        lastSyncedPlayerStatus.bingoCount === bingoCount
+      ) {
+        return;
+      }
+      lastSyncedPlayerStatus = { roomCode, version, reachCount, bingoCount };
+      const uid = currentUser.uid;
+      try {
+        await updateDoc(getRoomDocRef(roomCode), {
+          [`players.${uid}.reachCount`]: reachCount,
+          [`players.${uid}.bingoCount`]: bingoCount,
+          [`players.${uid}.statusVersion`]: version
+        });
+      } catch (err) {
+        console.error('Sync reach status error:', err);
+      }
+    }
+
+    // 司会用の番号読み上げ（Web Speech API）
+    function speakBingoNumber(num, maxNum = getActiveMaxNumber()) {
+      if (!appState.speechEnabled || sound.muted) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      try {
+        const info = getLetterForNumber(num, maxNum);
+        const kanaMap = { B: 'ビー', I: 'アイ', N: 'エヌ', G: 'ジー', O: 'オー' };
+        const utter = new SpeechSynthesisUtterance(`${kanaMap[info.letter] || info.letter}の、${num}`);
+        utter.lang = 'ja-JP';
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function updateHostOptionButtonsUI() {
+      const fastBtn = document.getElementById('fastDrawToggleBtn');
+      const fastBadge = document.getElementById('fastDrawBadge');
+      const speechBtn = document.getElementById('speechToggleBtn');
+      const speechBadge = document.getElementById('speechBadge');
+
+      if (fastBtn && fastBadge) {
+        if (appState.fastDrawMode) {
+          fastBtn.className = 'py-2 px-2.5 rounded bg-amber-500/25 hover:bg-amber-500/35 border border-yellow-300/80 text-[11px] font-bold text-yellow-100 flex items-center justify-between gap-1 transition';
+          fastBadge.textContent = 'ON';
+          fastBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-yellow-300 text-slate-950';
+        } else {
+          fastBtn.className = 'py-2 px-2.5 rounded bg-[#0a1238]/90 hover:bg-blue-950 border border-slate-300/60 text-[11px] font-bold text-sky-100 flex items-center justify-between gap-1 transition';
+          fastBadge.textContent = 'OFF';
+          fastBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200';
+        }
+      }
+
+      if (speechBtn && speechBadge) {
+        if (appState.speechEnabled) {
+          speechBtn.className = 'py-2 px-2.5 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/80 text-[11px] font-bold text-sky-100 flex items-center justify-between gap-1 transition';
+          speechBadge.textContent = 'ON';
+          speechBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-400 text-slate-950';
+        } else {
+          speechBtn.className = 'py-2 px-2.5 rounded bg-[#0a1238]/90 hover:bg-blue-950 border border-slate-300/60 text-[11px] font-bold text-sky-100 flex items-center justify-between gap-1 transition';
+          speechBadge.textContent = 'OFF';
+          speechBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200';
+        }
+      }
+    }
+
+    function renderHostReachBadge() {
+      const badge = document.getElementById('hostReachCountBadge');
+      if (!badge) return;
+      if (!appState.hostRoomCode) {
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.classList.remove('hidden');
+      const curVer = appState.hostGameVersion || 1;
+      const winnerUidSet = new Set((hostRoomData.bingoWinners || []).map(w => w.uid));
+      let reachPlayers = 0;
+      Object.entries(hostRoomData.players || {}).forEach(([uid, p]) => {
+        if (!p || winnerUidSet.has(uid)) return;
+        const verOk = typeof p.statusVersion !== 'number' || p.statusVersion === curVer;
+        if (verOk && (p.reachCount || 0) > 0 && !(p.bingoCount > 0)) {
+          reachPlayers++;
+        }
+      });
+      badge.textContent = `🔥 リーチ: ${reachPlayers}人`;
+      if (reachPlayers > 0) {
+        badge.className = 'text-xs font-black px-2.5 py-1 rounded bg-amber-400 text-slate-950 border-2 border-white shadow animate-pulse';
+        badge.style.textShadow = 'none';
+      } else {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded bg-[#0a1238]/90 text-amber-200/80 border border-amber-300/50';
+        badge.style.textShadow = '';
+      }
+    }
+
     // 主催者画面：参加者数 ＆ ビンゴ順くじ抽選会パネル描画
     function renderHostLotteryPanel() {
       const section = document.getElementById('hostLotterySection');
+      renderHostReachBadge();
       if (!section) return;
       if (!appState.hostRoomCode) {
         section.classList.add('hidden');
@@ -2013,6 +2216,8 @@
 
       document.getElementById('hostParticipantCountBadge').textContent = `参加: ${effectiveCount}人`;
       document.getElementById('hostLotteryRangeBadge').textContent = effectiveCount > 0 ? `残くじ: ${remainLots} / ${pool.totalLots}本` : 'くじ: 待機中';
+      const copyWinnersBtn = document.getElementById('copyWinnersBtn');
+      if (copyWinnersBtn) copyWinnersBtn.disabled = winners.length === 0;
 
       const subText = document.getElementById('hostParticipantSubText');
       if (subText) {
@@ -2108,7 +2313,7 @@
               const res = await drawLotteryForUid(appState.hostRoomCode, w.uid, true);
               if (res) {
                 sound.playPunch(true);
-                showToast(`🎁 ${res.rank}位 ${res.name} さんのくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
+                showToast(`🎁 ${res.rank}位 ${escapeHtml(res.name)} さんのくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
               }
             } catch (err) {
               console.error(err);
@@ -2149,8 +2354,11 @@
       if (myIdx === -1) {
         panel.classList.add('hidden');
         panel.classList.remove('flex');
+        updateBingoClaimRetryUI();
         return;
       }
+      bingoClaimFailed = false;
+      updateBingoClaimRetryUI();
 
       panel.classList.remove('hidden');
       panel.classList.add('flex');
@@ -2227,6 +2435,7 @@
 
         await setDoc(getRoomDocRef(code), {
           roomCode: code,
+          hostUid: currentUser.uid,
           drawnNumbers: appState.drawnNumbers,
           maxNumber: clampMaxNumber(appState.maxNumber || 75),
           manualParticipantCount: null,
@@ -2249,7 +2458,7 @@
         showToast('⚠️ ルーム作成に失敗しました');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>✨</span><span>ルームを作成する（参加者と連動）</span>';
+        btn.innerHTML = '<span>☞</span><span>ルームを作成する（参加者と連動）</span>';
       }
     }
 
@@ -2419,11 +2628,13 @@
         playerUnsubscribe = null;
       }
       appState.playerRoomCode = null;
+      bingoClaimFailed = false;
       liveRoomData = { connected: false, drawnNumbers: [], isSpinning: false, lastKnownCount: 0, maxNumber: 75, manualParticipantCount: null, lotterySpec: '', players: {}, bingoWinners: [] };
       saveState();
       updatePlayerRoomUI();
       renderPlayerCard(false);
       renderPlayerLotteryPanel();
+      updateBingoClaimRetryUI();
       showToast('🔌 ルームから切断しました');
     }
 
@@ -2453,38 +2664,42 @@
       const miniList = document.getElementById('liveRecentMiniList');
 
       if (liveRoomData.isSpinning) {
-        latestBadge.className = 'w-12 h-12 rounded bg-sky-500/25 border-2 border-sky-200 flex flex-col items-center justify-center animate-pulse';
+        latestBadge.className = 'w-11 h-11 shrink-0 rounded bg-sky-500/25 border-2 border-sky-200 flex flex-col items-center justify-center animate-pulse';
         latestLetter.textContent = 'SPIN';
         latestLetter.className = 'text-[10px] font-black text-sky-200 leading-none';
+        latestLetter.style.textShadow = '';
         latestNumber.textContent = '✦';
-        latestNumber.className = 'text-xl font-black text-white leading-tight';
+        latestNumber.className = 'text-lg font-black text-white leading-tight';
+        latestNumber.style.textShadow = '';
         headline.textContent = '☞ 抽選中... ATBチャージ中！';
-        headline.className = 'text-xs font-bold text-yellow-200 animate-pulse';
+        headline.className = 'text-xs font-bold text-yellow-200 animate-pulse truncate';
       } else if (liveRoomData.drawnNumbers.length === 0) {
-        latestBadge.className = 'w-12 h-12 rounded bg-[#0a1238] border-2 border-slate-300/70 flex flex-col items-center justify-center';
+        latestBadge.className = 'w-11 h-11 shrink-0 rounded bg-[#0a1238] border-2 border-slate-300/70 flex flex-col items-center justify-center';
         latestLetter.textContent = 'WAIT';
         latestLetter.className = 'text-[10px] font-black text-sky-200/70 leading-none';
+        latestLetter.style.textShadow = '';
         latestNumber.textContent = '--';
-        latestNumber.className = 'text-xl font-black text-white leading-tight';
+        latestNumber.className = 'text-lg font-black text-white leading-tight';
+        latestNumber.style.textShadow = '';
         headline.textContent = '主催者の抽選を待っています...';
-        headline.className = 'text-xs font-bold text-slate-200';
+        headline.className = 'text-xs font-bold text-slate-200 truncate';
       } else {
         const latest = liveRoomData.drawnNumbers[liveRoomData.drawnNumbers.length - 1];
         const info = getLetterForNumber(latest);
         const label = formatBingoNumber(latest);
-        latestBadge.className = 'w-12 h-12 rounded bg-white border-2 border-sky-200 flex flex-col items-center justify-center shadow';
+        latestBadge.className = 'w-11 h-11 shrink-0 rounded bg-white border-2 border-sky-200 flex flex-col items-center justify-center shadow';
         latestLetter.textContent = `${info.letter}の`;
         latestLetter.className = `text-[10px] font-black ${info.colorClass} leading-none`;
         latestLetter.style.textShadow = 'none';
         latestNumber.textContent = latest;
-        latestNumber.className = 'text-xl font-black text-slate-950 leading-tight';
+        latestNumber.className = 'text-lg font-black text-slate-950 leading-tight';
         latestNumber.style.textShadow = 'none';
 
         const hasIt = appState.cardNumbers.includes(latest);
         headline.textContent = hasIt
           ? (appState.autoPunchEnabled ? `✦ 「${label}」の穴が自動で開きました！` : `✦ 「${label}」がカードにあります！`)
           : `最新出目: ${label}（全${liveRoomData.drawnNumbers.length}球目）`;
-        headline.className = hasIt ? 'text-xs font-bold text-yellow-200' : 'text-xs font-bold text-white';
+        headline.className = hasIt ? 'text-xs font-bold text-yellow-200 truncate' : 'text-xs font-bold text-white truncate';
       }
 
       miniList.innerHTML = '';
@@ -2508,6 +2723,37 @@
     // 7. 抽選機UI & スピン処理
     // ==========================================
     let isDrawing = false;
+
+    function updatePlayerTogglePillsUI() {
+      const autoPill = document.getElementById('autoPunchPill');
+      const autoState = document.getElementById('autoPunchPillState');
+      const assistPill = document.getElementById('assistPill');
+      const assistState = document.getElementById('assistPillState');
+
+      if (autoPill && autoState) {
+        if (appState.autoPunchEnabled) {
+          autoPill.className = 'flex items-center justify-between bg-[#0a1238]/85 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-emerald-400/70 cursor-pointer transition';
+          autoState.textContent = 'ON';
+          autoState.className = 'shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-400 text-slate-950';
+        } else {
+          autoPill.className = 'flex items-center justify-between bg-[#0a1238]/65 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-slate-400/40 cursor-pointer transition';
+          autoState.textContent = 'OFF';
+          autoState.className = 'shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200';
+        }
+      }
+
+      if (assistPill && assistState) {
+        if (appState.assistEnabled) {
+          assistPill.className = 'flex items-center justify-between bg-[#0a1238]/85 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-sky-400/60 cursor-pointer transition';
+          assistState.textContent = 'ON';
+          assistState.className = 'shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-400 text-slate-950';
+        } else {
+          assistPill.className = 'flex items-center justify-between bg-[#0a1238]/65 hover:bg-[#0f1d52] rounded px-2.5 py-1.5 border border-slate-400/40 cursor-pointer transition';
+          assistState.textContent = 'OFF';
+          assistState.className = 'shrink-0 ml-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-600 text-slate-200';
+        }
+      }
+    }
 
     function updateSoundUI() {
       const icon = document.getElementById('soundIcon');
@@ -2537,14 +2783,16 @@
       appState.activeTab = tab;
       saveState();
 
+      const appContainer = document.getElementById('appContainer');
       const hostView = document.getElementById('hostView');
       const playerView = document.getElementById('playerView');
       const tabHostBtn = document.getElementById('tabHostBtn');
       const tabPlayerBtn = document.getElementById('tabPlayerBtn');
 
       if (tab === 'host') {
+        if (appContainer) appContainer.classList.add('lg:max-w-5xl');
         hostView.classList.remove('hidden');
-        hostView.classList.add('flex');
+        hostView.classList.add('grid');
         playerView.classList.add('hidden');
         playerView.classList.remove('flex');
 
@@ -2553,10 +2801,11 @@
         tabPlayerBtn.className = 'py-2.5 px-2 rounded font-bold text-sm flex items-center justify-center gap-1.5 transition-all text-sky-200/75 hover:text-white';
         tabPlayerBtn.innerHTML = '<span>🎫</span><span>ビンゴカード</span>';
       } else {
+        if (appContainer) appContainer.classList.remove('lg:max-w-5xl');
         playerView.classList.remove('hidden');
         playerView.classList.add('flex');
         hostView.classList.add('hidden');
-        hostView.classList.remove('flex');
+        hostView.classList.remove('grid');
 
         tabPlayerBtn.className = 'py-2.5 px-2 rounded font-bold text-sm flex items-center justify-center gap-1.5 transition-all bg-sky-400/25 text-white border-2 border-white shadow';
         tabPlayerBtn.innerHTML = '<span>☞</span><span>ビンゴカード</span>';
@@ -2603,7 +2852,7 @@
       } else {
         drawBtn.disabled = false;
         drawBtn.classList.remove('opacity-50', 'pointer-events-none');
-        if (!isDrawing) drawBtnText.textContent = '抽選する！（3秒）';
+        if (!isDrawing) drawBtnText.textContent = appState.fastDrawMode ? '高速抽選！（1秒）' : '抽選する！（3秒）';
       }
 
       if (!isDrawing) {
@@ -2613,16 +2862,16 @@
 
         if (totalDrawn === 0) {
           ballLetter.textContent = 'READY';
-          ballLetter.className = 'text-sm font-black tracking-widest text-slate-500 leading-none mb-0.5';
+          ballLetter.className = 'text-sm lg:text-lg font-black tracking-widest text-slate-500 leading-none mb-0.5';
           ballNumber.textContent = '--';
-          ballRing.className = 'w-28 h-28 rounded-full bingo-ball-ring text-sky-400 flex flex-col items-center justify-center bg-white';
+          ballRing.className = 'w-28 h-28 lg:w-36 lg:h-36 rounded-full bingo-ball-ring text-sky-400 flex flex-col items-center justify-center bg-white';
         } else {
           const latest = appState.drawnNumbers[totalDrawn - 1];
           const info = getLetterForNumber(latest);
           ballLetter.textContent = `${info.letter}の`;
-          ballLetter.className = `text-base font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
+          ballLetter.className = `text-base lg:text-xl font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
           ballNumber.textContent = latest;
-          ballRing.className = `w-28 h-28 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
+          ballRing.className = `w-28 h-28 lg:w-36 lg:h-36 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
         }
       }
 
@@ -2659,12 +2908,12 @@
           cell.type = 'button';
           cell.textContent = num;
           cell.className = isDrawn
-            ? `py-1.5 rounded font-black text-xs transition active:scale-95 ${
+            ? `py-1.5 lg:py-2 rounded font-black text-xs lg:text-sm transition active:scale-95 ${
                 isLatest
                   ? 'bg-yellow-300 text-slate-950 border-2 border-white shadow'
                   : 'bg-red-600 text-white border border-slate-200/80 shadow-sm'
               }`
-            : 'py-1.5 rounded font-bold text-xs bg-[#0a1238]/80 text-sky-200/45 border border-sky-300/25';
+            : 'py-1.5 lg:py-2 rounded font-bold text-xs lg:text-sm bg-[#0a1238]/80 text-sky-200/45 border border-sky-300/25';
           if (isLatest) cell.style.textShadow = 'none';
 
           cell.addEventListener('click', () => {
@@ -2704,8 +2953,8 @@
       const ballRing = document.getElementById('ballRing');
       const ballContainer = document.getElementById('ballContainer');
 
-      // 3秒間かけてワクワク減速スピン
-      const SPIN_DURATION_MS = 3000;
+      // 通常3秒 / 高速1秒スピン
+      const SPIN_DURATION_MS = appState.fastDrawMode ? 1000 : 3000;
       const startTime = performance.now();
       let stepCount = 0;
 
@@ -2727,6 +2976,7 @@
           ballContainer.classList.add('animate-pop-in');
 
           sound.playDrawConfirm();
+          speakBingoNumber(chosen, maxNum);
           renderHostBoard();
           return;
         }
@@ -2735,9 +2985,9 @@
         const randNum = available[Math.floor(Math.random() * available.length)];
         const info = getLetterForNumber(randNum);
         ballLetter.textContent = `${info.letter}の`;
-        ballLetter.className = `text-base font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
+        ballLetter.className = `text-base lg:text-xl font-black tracking-widest ${info.colorClass} leading-none mb-0.5`;
         ballNumber.textContent = randNum;
-        ballRing.className = `w-28 h-28 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
+        ballRing.className = `w-28 h-28 lg:w-36 lg:h-36 rounded-full bingo-ball-ring ${info.colorClass} flex flex-col items-center justify-center bg-white`;
         sound.playTick(480 + Math.round(progress * 360));
 
         // 前半は速く(50ms)、終盤にかけてゆっくり(最大230ms)減速
@@ -3080,16 +3330,23 @@
 
       const statusBanner = document.getElementById('cardStatusBanner');
       const statusText = document.getElementById('cardStatusText');
+      const cardHelpText = document.getElementById('cardHelpText');
       document.getElementById('punchedSummaryBadge').textContent = `穴: ${punchedSet.size} / 25`;
 
+      if (cardHelpText) {
+        cardHelpText.textContent = (liveRoomData.connected && appState.autoPunchEnabled)
+          ? '⚡ 自動穴あけON中：出た番号は自動で開きます（開いたマスをタップで演出再生）'
+          : '💡 間違えてタップした場合は、もう一度タップすると戻せます';
+      }
+
       if (bingoCount > 0) {
-        statusBanner.className = 'ff6-window p-3 flex items-center justify-between transition-all cursor-pointer !bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 !border-white';
+        statusBanner.className = 'ff6-window px-3 py-2 flex items-center justify-between transition-all cursor-pointer !bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 !border-white';
         statusBanner.onclick = () => {
           sound.playBingo();
           launchConfetti();
           playBahamutBeamEffect(bingoLines);
         };
-        statusText.className = 'text-lg font-black text-slate-950 mt-0.5';
+        statusText.className = 'text-base font-black text-slate-950 mt-0.5 truncate';
         statusText.style.textShadow = '0 1px 0 rgba(255,255,255,0.5)';
         statusText.textContent = `★ ファンファーレ！BINGO!! (${bingoCount}ライン)`;
         // ルーム接続中ならビンゴ達成順を自動登録
@@ -3097,20 +3354,21 @@
           claimBingoRankIfNeeded();
         }
       } else if (reachCount > 0) {
-        statusBanner.className = 'ff6-window p-3 flex items-center justify-between transition-all !border-yellow-200';
+        statusBanner.className = 'ff6-window px-3 py-2 flex items-center justify-between transition-all !border-yellow-200';
         statusBanner.onclick = null;
-        statusText.className = 'text-lg font-bold text-yellow-200 mt-0.5';
+        statusText.className = 'text-base font-bold text-yellow-200 mt-0.5 truncate';
         statusText.style.textShadow = '';
         statusText.textContent = `☞ リーチ！ あと1つ × ${reachCount}列`;
       } else {
-        statusBanner.className = 'ff6-window p-3 flex items-center justify-between transition-all';
+        statusBanner.className = 'ff6-window px-3 py-2 flex items-center justify-between transition-all';
         statusBanner.onclick = null;
-        statusText.className = 'text-base font-bold text-white mt-0.5';
+        statusText.className = 'text-sm font-bold text-white mt-0.5 truncate';
         statusText.style.textShadow = '';
         statusText.textContent = (liveRoomData.connected && appState.autoPunchEnabled)
           ? '⚡ 自動穴あけON（抽選で自動で開きます）'
           : '☞ プレイ中（数字をタップ）';
       }
+      updateBingoClaimRetryUI();
 
       if (triggerEffects) {
         if (bingoCount > appState.prevBingoCount) {
@@ -3125,6 +3383,7 @@
       appState.prevBingoCount = bingoCount;
       appState.prevReachCount = reachCount;
       saveState();
+      syncPlayerReachStatusIfNeeded(reachCount, bingoCount);
 
       appState.cardNumbers.forEach((val, idx) => {
         const isFree = val === 'FREE';
@@ -3200,6 +3459,12 @@
             playCellAttackEffect(idx);
             return;
           } else {
+            // 自動穴あけON時は誤タップによる穴外しを防ぎ、攻撃演出をリプレイ
+            if (liveRoomData.connected && appState.autoPunchEnabled) {
+              sound.playPunch(true);
+              playCellAttackEffect(idx);
+              return;
+            }
             appState.punchedIndices.splice(pos, 1);
             sound.playPunch(false);
           }
@@ -3311,6 +3576,13 @@
       modalCallback = null;
     }
 
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
     document.getElementById('modalConfirmBtn').addEventListener('click', () => {
       if (modalCallback) modalCallback();
@@ -3319,9 +3591,43 @@
 
     document.getElementById('openQrModalBtn').addEventListener('click', openQrModal);
     document.getElementById('hostShowQrQuickBtn').addEventListener('click', openQrModal);
-    document.getElementById('closeQrModalBtn').addEventListener('click', () => {
-      document.getElementById('qrModal').classList.add('hidden');
-      document.getElementById('qrModal').classList.remove('flex');
+    document.getElementById('closeQrModalBtn').addEventListener('click', closeQrModal);
+
+    // モーダル背景タップ & Escapeキーで閉じる
+    [
+      ['qrModal', closeQrModal],
+      ['confirmModal', closeConfirmModal],
+      ['nicknameModal', closeNicknameModal],
+      ['proxyLotteryModal', closeProxyLotteryModal]
+    ].forEach(([id, closeFn]) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeFn();
+        });
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeQrModal();
+        closeConfirmModal();
+        closeNicknameModal();
+        closeProxyLotteryModal();
+        return;
+      }
+      // PC司会用：Spaceキーで抽選（入力欄フォーカス時やモーダル表示中は無効）
+      if (e.code === 'Space' && appState.activeTab === 'host' && !isDrawing) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag)) return;
+        const anyModalOpen = ['qrModal', 'confirmModal', 'nicknameModal', 'proxyLotteryModal']
+          .some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+          });
+        if (anyModalOpen) return;
+        e.preventDefault();
+        startDraw();
+      }
     });
 
     document.getElementById('qrModeCardBtn').addEventListener('click', () => {
@@ -3333,13 +3639,25 @@
       renderQrCode();
     });
 
-    document.getElementById('copyUrlBtn').addEventListener('click', () => {
+    document.getElementById('copyUrlBtn').addEventListener('click', async () => {
       const input = document.getElementById('shareUrlInput');
-      input.select();
-      input.setSelectionRange(0, 99999);
+      const text = input ? input.value : '';
       try {
-        document.execCommand('copy');
-        showToast('📋 共有URLをクリップボードにコピーしました！');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 共有URLをクリップボードにコピーしました！');
+          return;
+        }
+      } catch (e) {}
+      try {
+        input.select();
+        input.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('📋 共有URLをクリップボードにコピーしました！');
+        } else {
+          showToast('⚠️ URLを手動で選択してコピーしてください');
+        }
       } catch (e) {
         showToast('⚠️ URLを手動で選択してコピーしてください');
       }
@@ -3418,7 +3736,7 @@
         if (res) {
           sound.playPunch(true);
           launchConfetti();
-          showToast(`🎟️ ${res.rank}位 ${res.name}（代理）のくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
+          showToast(`🎟️ ${res.rank}位 ${escapeHtml(res.name)}（代理）のくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
         }
       } catch (err) {
         console.error("Proxy lottery error:", err);
@@ -3437,14 +3755,73 @@
       connectPlayerToRoom(appState.hostRoomCode, false);
     });
     document.getElementById('drawBtn').addEventListener('click', startDraw);
+    document.getElementById('fastDrawToggleBtn').addEventListener('click', () => {
+      appState.fastDrawMode = !appState.fastDrawMode;
+      saveState();
+      updateHostOptionButtonsUI();
+      renderHostBoard();
+      showToast(appState.fastDrawMode ? '⚡ 高速抽選モード（1秒）にしました' : '🎰 通常抽選モード（3秒）にしました');
+    });
+    document.getElementById('speechToggleBtn').addEventListener('click', () => {
+      appState.speechEnabled = !appState.speechEnabled;
+      saveState();
+      updateHostOptionButtonsUI();
+      if (appState.speechEnabled) {
+        if (!('speechSynthesis' in window)) {
+          showToast('⚠️ このブラウザは音声読み上げに未対応です');
+        } else {
+          showToast('🗣️ 番号の自動読み上げをONにしました');
+        }
+      } else {
+        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+        showToast('🔇 番号の自動読み上げをOFFにしました');
+      }
+    });
+    document.getElementById('copyWinnersBtn').addEventListener('click', async () => {
+      const winners = Array.isArray(hostRoomData.bingoWinners) ? hostRoomData.bingoWinners : [];
+      if (winners.length === 0) return;
+      const lines = [
+        `【ビンゴ くじ結果】ルーム: ${appState.hostRoomCode || '----'}`,
+        ...winners.map(w => {
+          const name = (w.name || `プレイヤー${w.rank}`) + (w.isOfflineProxy ? ' (代理)' : '');
+          const lot = hasDrawnLot(w) ? formatLotResult(w.lotNumber) : '未抽選';
+          return `${w.rank}位: ${name} → ${lot}`;
+        })
+      ];
+      const text = lines.join('\n');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(`📋 ビンゴ＆くじ結果（${winners.length}名分）をコピーしました！`);
+          return;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(`📋 ビンゴ＆くじ結果（${winners.length}名分）をコピーしました！`);
+      } catch (e) {
+        showToast('⚠️ コピーに失敗しました');
+      }
+    });
 
     document.getElementById('undoDrawBtn').addEventListener('click', () => {
       if (appState.drawnNumbers.length === 0 || isDrawing) return;
       const last = appState.drawnNumbers[appState.drawnNumbers.length - 1];
       const lastLabel = formatBingoNumber(last);
+      const hasWinners = Array.isArray(hostRoomData.bingoWinners) && hostRoomData.bingoWinners.length > 0;
+      const msg = hasWinners
+        ? `最後に出た番号「${lastLabel}」を取り消して未抽選に戻しますか？（※すでに確定済みのビンゴ順位・くじ結果はそのまま残ります）`
+        : `最後に出た番号「${lastLabel}」を取り消して未抽選に戻しますか？`;
       openConfirmModal(
         '直前の抽選を取り消す',
-        `最後に出た番号「${lastLabel}」を取り消して未抽選に戻しますか？`,
+        msg,
         () => {
           appState.drawnNumbers.pop();
           saveState();
@@ -3487,7 +3864,7 @@
     // ニックネームモーダル＆編集ボタン
     document.getElementById('editPlayerNameBtn').addEventListener('click', openNicknameModal);
     document.getElementById('nicknameSkipBtn').addEventListener('click', closeNicknameModal);
-    document.getElementById('nicknameSaveBtn').addEventListener('click', async () => {
+    const saveNicknameAction = async () => {
       const val = document.getElementById('nicknameModalInput').value.trim().slice(0, 12);
       closeNicknameModal();
       if (val) {
@@ -3496,8 +3873,30 @@
         updatePlayerNameUI();
         if (liveRoomData.connected && appState.playerRoomCode) {
           await registerPlayerInRoom(appState.playerRoomCode, val);
-          showToast(`👤 なまえを「${val}」に変更しました`);
+          showToast(`👤 なまえを「${escapeHtml(val)}」に変更しました`);
         }
+      }
+    };
+    document.getElementById('nicknameSaveBtn').addEventListener('click', saveNicknameAction);
+    document.getElementById('nicknameModalInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveNicknameAction();
+      }
+    });
+    document.getElementById('proxyLotteryNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('proxyLotteryConfirmBtn').click();
+      }
+    });
+    document.getElementById('bingoClaimRetryBtn').addEventListener('click', () => {
+      claimBingoRankIfNeeded(true);
+    });
+    window.addEventListener('online', () => {
+      if (liveRoomData.connected && appState.playerRoomCode) {
+        const { bingoCount } = evaluateCardLines();
+        if (bingoCount > 0) claimBingoRankIfNeeded(false);
       }
     });
 
@@ -3562,11 +3961,18 @@
       const code = document.getElementById('joinRoomInput').value;
       connectPlayerToRoom(code, false);
     });
+    document.getElementById('joinRoomInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        connectPlayerToRoom(e.target.value, false);
+      }
+    });
     document.getElementById('leaveRoomBtn').addEventListener('click', disconnectPlayerRoom);
 
     document.getElementById('autoPunchToggleCheckbox').addEventListener('change', (e) => {
       appState.autoPunchEnabled = e.target.checked;
       saveState();
+      updatePlayerTogglePillsUI();
       if (appState.autoPunchEnabled) {
         syncAutoPunchWithLiveRoom();
       }
@@ -3578,6 +3984,7 @@
     document.getElementById('assistToggleCheckbox').addEventListener('change', (e) => {
       appState.assistEnabled = e.target.checked;
       saveState();
+      updatePlayerTogglePillsUI();
       renderPlayerCard(false);
       showToast(appState.assistEnabled ? '✨ アシスト機能をONにしました' : '🙈 アシスト機能をOFFにしました');
     });
@@ -3624,6 +4031,8 @@
       applyPlayerLockUI();
       document.getElementById('autoPunchToggleCheckbox').checked = appState.autoPunchEnabled;
       document.getElementById('assistToggleCheckbox').checked = appState.assistEnabled;
+      updatePlayerTogglePillsUI();
+      updateHostOptionButtonsUI();
       updateSoundUI();
       updatePlayerNameUI();
       updateHostRoomUI();
