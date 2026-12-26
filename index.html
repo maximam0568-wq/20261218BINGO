@@ -282,6 +282,36 @@
       animation: fxBlastBanner 1.25s ease-out forwards;
     }
 
+    /* ==========================================
+       くじ結果 超ド派手フルスクリーン発表演出
+       ========================================== */
+    @keyframes fxSunburstSpin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .fx-sunburst-spin {
+      animation: fxSunburstSpin 12s linear infinite;
+    }
+
+    @keyframes fxLotteryCardPop {
+      0% { transform: scale(0.15) rotate(-12deg); opacity: 0; filter: brightness(2.6); }
+      45% { transform: scale(1.16) rotate(3deg); opacity: 1; filter: brightness(1.3); }
+      68% { transform: scale(0.95) rotate(-1.5deg); opacity: 1; filter: brightness(1.05); }
+      85% { transform: scale(1.04) rotate(0.5deg); opacity: 1; filter: brightness(1.1); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+    }
+    .fx-lottery-card-pop {
+      animation: fxLotteryCardPop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxLotteryNumPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .fx-lottery-num-pulse {
+      animation: fxLotteryNumPulse 1.4s ease-in-out infinite;
+    }
+
     /* 紙吹雪キャンバス */
     #confettiCanvas {
       position: fixed;
@@ -424,6 +454,9 @@
 
   <!-- フルスクリーン番号大爆発演出レイヤー（参加者ヒット時） -->
   <div id="hitExplosionOverlay" class="fixed inset-0 z-50 pointer-events-none overflow-hidden"></div>
+
+  <!-- くじ結果 超ド派手フルスクリーン発表オーバーレイ（タップで閉じる） -->
+  <div id="lotteryRevealOverlay" class="fixed inset-0 z-[58] hidden items-center justify-center p-4 overflow-hidden cursor-pointer"></div>
 
   <!-- 紙吹雪エフェクト用Canvas -->
   <canvas id="confettiCanvas"></canvas>
@@ -1431,6 +1464,69 @@
           this.playHarpNote(f, 1.78 + idx * 0.055, 0.52, 0.07);
         });
       }
+      playLotteryReveal(isParticipation = false) {
+        this.vibrate(isParticipation ? [80, 40, 140] : [90, 40, 90, 40, 260, 70, 320]);
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // 爆発ノイズバースト（ドゴォォン！）
+        const bufLen = Math.floor(this.ctx.sampleRate * 0.55);
+        const noiseBuf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.3);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1900, now);
+        lp.frequency.exponentialRampToValueAtTime(120, now + 0.52);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.24, now + 0.02);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+        noise.connect(lp);
+        lp.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        if (isParticipation) {
+          // 参加賞：フリーザ様の威厳あるキレ味ブラス＆キラキラフィニッシュ
+          const chords = [
+            { notes: [392.00, 493.88, 587.33], t: 0.05, d: 0.16, v: 0.10 },
+            { notes: [440.00, 554.37, 659.25], t: 0.24, d: 0.16, v: 0.10 },
+            { notes: [523.25, 659.25, 783.99, 1046.50], t: 0.44, d: 0.85, v: 0.11 }
+          ];
+          chords.forEach(c => c.notes.forEach(f => this.playBrassNote(f, c.t, c.d, c.v)));
+          this.playBassNote(130.81, 0.44, 0.85, 0.18);
+          [783.99, 1046.50, 1318.51, 1567.98].forEach((f, idx) => {
+            this.playHarpNote(f, 0.48 + idx * 0.055, 0.45, 0.07);
+          });
+        } else {
+          // 当たり番号：超覚醒ゴールデンジャックポット・ファンファーレ！
+          const chords = [
+            { notes: [523.25, 659.25, 783.99], t: 0.04, d: 0.12, v: 0.11 },
+            { notes: [587.33, 739.99, 880.00], t: 0.18, d: 0.12, v: 0.11 },
+            { notes: [659.25, 830.61, 987.77], t: 0.32, d: 0.16, v: 0.11 },
+            { notes: [783.99, 987.77, 1174.66], t: 0.50, d: 0.22, v: 0.12 },
+            { notes: [523.25, 659.25, 783.99, 1046.50, 1318.51], t: 0.76, d: 1.35, v: 0.12 }
+          ];
+          chords.forEach(c => c.notes.forEach(f => this.playBrassNote(f, c.t, c.d, c.v)));
+          [
+            { f: 130.81, t: 0.04, d: 0.12 },
+            { f: 146.83, t: 0.18, d: 0.12 },
+            { f: 164.81, t: 0.32, d: 0.16 },
+            { f: 196.00, t: 0.50, d: 0.22 },
+            { f: 130.81, t: 0.76, d: 1.35 }
+          ].forEach(b => this.playBassNote(b.f, b.t, b.d, 0.20));
+          [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00].forEach((f, idx) => {
+            this.playHarpNote(f, 0.80 + idx * 0.055, 0.65, 0.08);
+          });
+        }
+      }
     }
     const sound = new SoundEngine();
     // 初回ユーザー操作時にAudioContextを事前解放（自動穴あけビンゴ時も確実に鳴らすため）
@@ -1548,6 +1644,7 @@
     let isClaimingBingo = false;
     let bingoClaimFailed = false;
     let isDrawingLottery = false;
+    let lastRevealedPlayerLotKey = null;
 
     let hostUnsubscribe = null;
     let playerUnsubscribe = null;
@@ -2669,7 +2766,12 @@
             try {
               const res = await drawLotteryForUid(appState.hostRoomCode, w.uid, true);
               if (res) {
-                sound.playPunch(true);
+                playLotteryRevealEffect({
+                  lotNumber: res.lotNumber,
+                  rank: res.rank,
+                  name: res.name,
+                  isProxy: false
+                });
                 showToast(`🎁 ${res.rank}位 ${escapeHtml(res.name)} さんのくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
               }
             } catch (err) {
@@ -2745,6 +2847,7 @@
 
       const myIdx = winners.findIndex(w => w.uid === currentUser.uid);
       if (myIdx === -1) {
+        lastRevealedPlayerLotKey = '';
         panel.classList.add('hidden');
         panel.classList.remove('flex');
         updateBingoClaimRetryUI();
@@ -2774,8 +2877,31 @@
 
       if (hasDrawnLot(me)) {
         resultBox.classList.remove('hidden');
+        resultBox.classList.add('cursor-pointer', 'hover:brightness-110', 'transition');
         document.getElementById('playerLotteryResultNum').textContent = formatLotResult(me.lotNumber);
-        document.getElementById('playerLotteryResultSub').textContent = `全${pool.totalLots}本中・ビンゴ${me.rank}位（主催者画面にも表示中！）`;
+        document.getElementById('playerLotteryResultSub').textContent = `全${pool.totalLots}本中・ビンゴ${me.rank}位（タップで発表演出を再生！）`;
+        resultBox.onclick = () => {
+          playLotteryRevealEffect({
+            lotNumber: me.lotNumber,
+            rank: me.rank,
+            name: me.name || appState.playerName || 'あなた',
+            isProxy: false
+          });
+        };
+        // 主催者が「代わりに引く」で確定させた場合も自動でド派手演出を発動
+        const lotKey = `${appState.playerRoomCode}_${appState.playerGameVersion}_${me.uid}_${me.lotNumber}`;
+        if (lastRevealedPlayerLotKey !== lotKey && !isDrawingLottery && appState.activeTab === 'player') {
+          const isInitialLoad = lastRevealedPlayerLotKey === null;
+          lastRevealedPlayerLotKey = lotKey;
+          if (!isInitialLoad) {
+            playLotteryRevealEffect({
+              lotNumber: me.lotNumber,
+              rank: me.rank,
+              name: me.name || appState.playerName || 'あなた',
+              isProxy: false
+            });
+          }
+        }
       } else if (bingoCount === 0) {
         // 主催者のUndo等でカードが未ビンゴ状態に戻った場合のガード
         waitBox.classList.remove('hidden');
@@ -3750,6 +3876,145 @@
       setTimeout(() => stage.remove(), 1400);
     }
 
+    function closeLotteryRevealOverlay() {
+      const overlay = document.getElementById('lotteryRevealOverlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      overlay.innerHTML = '';
+    }
+
+    // くじ結果の超ド派手フルスクリーン発表演出（参加者本人・代理引き・代わりに引く 共通）
+    function playLotteryRevealEffect({ lotNumber, rank, name, isProxy = false }) {
+      const overlay = document.getElementById('lotteryRevealOverlay');
+      if (!overlay) return;
+
+      const isPart = lotNumber === '参加賞';
+      const resultText = formatLotResult(lotNumber);
+      const safeName = escapeHtml(name || `プレイヤー${rank || ''}`);
+      const rankLabel = rank ? `ビンゴ ${rank}位` : 'くじ結果';
+      const proxyTag = isProxy ? ' (代理)' : '';
+
+      sound.playLotteryReveal(isPart);
+      launchConfetti();
+      if (!isPart) {
+        setTimeout(() => launchConfetti(), 520);
+      }
+
+      const appContainer = document.getElementById('appContainer');
+      if (appContainer) {
+        appContainer.classList.remove('fx-screen-shake');
+        void appContainer.offsetWidth;
+        appContainer.classList.add('fx-screen-shake');
+        setTimeout(() => appContainer.classList.remove('fx-screen-shake'), 580);
+      }
+
+      overlay.innerHTML = '';
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      const bgBackdrop = isPart
+        ? 'radial-gradient(circle at 50% 45%, rgba(126,34,206,0.92) 0%, rgba(59,7,100,0.94) 55%, rgba(18,4,38,0.96) 100%)'
+        : 'radial-gradient(circle at 50% 45%, rgba(147,51,234,0.90) 0%, rgba(76,29,149,0.94) 52%, rgba(20,5,42,0.97) 100%)';
+      overlay.style.background = bgBackdrop;
+
+      // 1. 回転サンバースト後光（24本の黄金/パープル光条）
+      const sunburst = document.createElement('div');
+      sunburst.className = 'absolute left-1/2 top-1/2 fx-sunburst-spin pointer-events-none';
+      sunburst.style.width = '180vmax';
+      sunburst.style.height = '180vmax';
+      sunburst.style.background = isPart
+        ? 'repeating-conic-gradient(from 0deg, rgba(216,180,254,0.22) 0deg 8deg, transparent 8deg 18deg)'
+        : 'repeating-conic-gradient(from 0deg, rgba(250,204,21,0.34) 0deg 7deg, transparent 7deg 15deg)';
+      overlay.appendChild(sunburst);
+
+      // 2. 画面フラッシュ
+      const flash = document.createElement('div');
+      flash.className = 'absolute inset-0 fx-blast-flash pointer-events-none';
+      flash.style.background = isPart
+        ? 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(192,132,252,0.65) 45%, transparent 80%)'
+        : 'radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(250,204,21,0.78) 40%, rgba(168,85,247,0.45) 75%, transparent 100%)';
+      overlay.appendChild(flash);
+
+      // 3. 4重の衝撃波リング
+      const ringColors = isPart
+        ? ['#e9d5ff', '#c084fc', '#f43f5e', '#ffffff']
+        : ['#facc15', '#ffffff', '#c084fc', '#f97316'];
+      ringColors.forEach((col, i) => {
+        const ring = document.createElement('div');
+        ring.className = 'absolute left-1/2 top-1/2 rounded-full fx-blast-ring pointer-events-none';
+        ring.style.width = `${34 + i * 7}vmin`;
+        ring.style.height = `${34 + i * 7}vmin`;
+        ring.style.borderStyle = 'solid';
+        ring.style.borderColor = col;
+        ring.style.boxShadow = `0 0 28px ${col}`;
+        ring.style.animationDelay = `${i * 110}ms`;
+        overlay.appendChild(ring);
+      });
+
+      // 4. 36個の爆発パーティクル（画面四方八方へ炸裂！）
+      const shardColors = isPart
+        ? ['#ffffff', '#e9d5ff', '#c084fc', '#f43f5e', '#fde047']
+        : ['#fef08a', '#facc15', '#ffffff', '#c084fc', '#f97316', '#34d399'];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+        const dist = 30 + Math.random() * 34;
+        const shard = document.createElement('div');
+        shard.className = 'absolute left-1/2 top-1/2 fx-blast-shard pointer-events-none';
+        const size = 9 + Math.floor(Math.random() * 14);
+        const col = shardColors[i % shardColors.length];
+        shard.style.width = `${size}px`;
+        shard.style.height = `${size}px`;
+        shard.style.background = col;
+        shard.style.boxShadow = `0 0 14px ${col}`;
+        shard.style.borderRadius = i % 2 === 0 ? '9999px' : '2px';
+        shard.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}vmax`);
+        shard.style.setProperty('--ty', `${(Math.sin(angle) * dist).toFixed(1)}vmax`);
+        shard.style.setProperty('--rot', `${Math.floor((Math.random() - 0.5) * 720)}deg`);
+        shard.style.animationDelay = `${Math.floor(Math.random() * 160)}ms`;
+        overlay.appendChild(shard);
+      }
+
+      // 5. メイン結果メダリオンカード
+      const card = document.createElement('div');
+      card.className = 'relative z-20 w-full max-w-md flex flex-col items-center text-center fx-lottery-card-pop px-4';
+
+      const heroSvg = isPart
+        ? `<div class="scale-150 mb-2">${PIXEL_FRIEZA_SVG}</div>`
+        : `<div class="mb-1">${PIXEL_SHENRON_SVG}</div>`;
+      const bannerText = isPart
+        ? '⚡ よく頑張りましたね…ほめてあげましょう!! ⚡'
+        : '🐉 願いが叶った!! ゴールデン覚醒!! ✦';
+      const numFontStyle = isPart
+        ? 'font-size: clamp(56px, 16vw, 96px); -webkit-text-stroke: 3px #581c87; text-shadow: 0 0 24px rgba(192,132,252,0.95), 0 6px 0 #3b0764;'
+        : 'font-size: clamp(86px, 26vw, 156px); -webkit-text-stroke: 5px #7e22ce; text-shadow: 0 0 32px rgba(250,204,21,0.98), 0 0 64px rgba(168,85,247,0.85), 0 8px 0 #4c1d95;';
+
+      card.innerHTML = `
+        <div class="px-4 py-1 mb-2 rounded-full ${isPart ? 'bg-white text-purple-900 border-2 border-purple-400' : 'bg-amber-300 text-purple-950 border-2 border-white'} text-xs sm:text-sm font-black tracking-wider shadow-xl">
+          ${bannerText}
+        </div>
+        ${heroSvg}
+        <div class="w-full rounded-2xl bg-gradient-to-b from-white via-[#faf5ff] to-[#ede5fa] border-4 ${isPart ? 'border-purple-400 shadow-[0_0_40px_rgba(192,132,252,0.85)]' : 'border-yellow-300 shadow-[0_0_52px_rgba(250,204,21,0.95)]'} px-5 py-6 flex flex-col items-center">
+          <div class="flex items-center gap-2 mb-2 flex-wrap justify-center">
+            <span class="px-3 py-0.5 rounded-full bg-purple-700 text-yellow-200 text-xs font-black tracking-wider">${rankLabel}</span>
+            <span class="text-sm sm:text-base font-black text-purple-950">${safeName}${proxyTag} さん</span>
+          </div>
+          <p class="text-[11px] font-black tracking-[0.25em] text-purple-600 uppercase">LOTTERY RESULT</p>
+          <div class="my-2 fx-lottery-num-pulse font-black leading-none tracking-tight ${isPart ? 'text-purple-700' : 'text-amber-400'}" style="${numFontStyle}">
+            ${resultText}
+          </div>
+          <p class="text-xs font-black text-purple-800 mt-1">
+            ${isPart ? '🎁 参加賞をゲット！ナイスファイト！' : '🏆 景品番号が確定しました！おめでとうございます！'}
+          </p>
+        </div>
+        <button type="button" class="mt-5 px-6 py-2.5 rounded-full bg-white/95 hover:bg-white text-purple-900 border-2 border-purple-300 text-xs font-black shadow-xl">
+          ✕ 画面をタップして閉じる
+        </button>
+      `;
+
+      overlay.appendChild(card);
+    }
+
     // 穴あけ時のドラゴンボール風バトル演出（フルスクリーン番号大爆発 ＋ ドット絵キャラ攻撃）
     function playCellAttackEffect(cellIdx) {
       const layer = document.getElementById('cardFxLayer');
@@ -4239,8 +4504,10 @@
         });
       }
     });
+    document.getElementById('lotteryRevealOverlay').addEventListener('click', closeLotteryRevealOverlay);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeLotteryRevealOverlay();
         closeQrModal();
         closeConfirmModal();
         closeNicknameModal();
@@ -4385,8 +4652,12 @@
         const res = await drawProxyLotteryForOfflinePlayer(appState.hostRoomCode, nameVal);
         closeProxyLotteryModal();
         if (res) {
-          sound.playPunch(true);
-          launchConfetti();
+          playLotteryRevealEffect({
+            lotNumber: res.lotNumber,
+            rank: res.rank,
+            name: res.name,
+            isProxy: true
+          });
           showToast(`🎟️ ${res.rank}位 ${escapeHtml(res.name)}（代理）のくじは <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> に決定！`);
         }
       } catch (err) {
@@ -4592,8 +4863,13 @@
         const res = await drawLotteryForUid(appState.playerRoomCode, currentUser.uid, false);
         if (res) {
           spinNum.textContent = formatLotResult(res.lotNumber);
-          sound.playPunch(true);
-          launchConfetti();
+          lastRevealedPlayerLotKey = `${appState.playerRoomCode}_${appState.playerGameVersion}_${currentUser.uid}_${res.lotNumber}`;
+          playLotteryRevealEffect({
+            lotNumber: res.lotNumber,
+            rank: res.rank,
+            name: res.name || appState.playerName || 'あなた',
+            isProxy: false
+          });
           showToast(`🎁 あなたのくじ結果は <span class="text-yellow-200 text-sm">${formatLotResult(res.lotNumber)}</span> です！`);
         }
       } catch (err) {
