@@ -729,10 +729,10 @@
             </div>
           </div>
 
-          <!-- くじ番号設定バー（1〜99 ＋ 不足分は自動で参加賞） -->
+          <!-- くじ番号設定バー（1〜99 ＋ 不足分は自動ではずれ） -->
           <div class="flex flex-col gap-1.5 bg-purple-50 border border-purple-200 rounded-lg px-2.5 py-2">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-black text-purple-950 leading-tight">🎯 当たり番号設定（1〜99 / 残りは参加賞）</p>
+              <p class="text-[11px] font-black text-purple-950 leading-tight">🎯 当たり番号設定（1〜99 / 残りははずれ）</p>
             </div>
             <div class="flex items-center gap-1.5">
               <input id="lotterySpecInput" type="text" placeholder="空欄=1〜人数 / 例: 1-15 や 1-10,50,99" class="w-full h-8 bg-white border-2 border-purple-300 focus:border-purple-600 disabled:opacity-50 rounded-lg px-2.5 text-xs font-bold text-purple-950 outline-none">
@@ -740,10 +740,10 @@
                 設定
               </button>
             </div>
-            <p id="lotteryPoolSummary" class="text-[10px] text-purple-800 font-bold">内訳: 番号 0本 / 参加賞 0本</p>
+            <p id="lotteryPoolSummary" class="text-[10px] text-purple-800 font-bold">内訳: 番号 0本 / はずれ 0本</p>
             <p id="lotteryWarnBanner" class="hidden text-[10px] font-black text-rose-800 bg-rose-100 border border-rose-400 rounded px-2 py-1"></p>
             <button id="lotteryModeToggleBtn" type="button" class="mt-0.5 w-full py-1.5 px-2.5 rounded-lg bg-white hover:bg-purple-100 border border-purple-300 text-[11px] font-bold text-purple-950 flex items-center justify-between gap-2 transition">
-              <span id="lotteryModeLabel">🏆 当たり優先（先着順・出切ったら参加賞）</span>
+              <span id="lotteryModeLabel">🏆 当たり優先（先着順・出切ったらはずれ）</span>
               <span id="lotteryModeBadge" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500 text-white">切替</span>
             </button>
           </div>
@@ -1494,17 +1494,15 @@
         noise.start(now);
 
         if (isParticipation) {
-          // 参加賞：フリーザ様の威厳あるキレ味ブラス＆キラキラフィニッシュ
+          // はずれ：フリーザ様の威厳あるドラマチックな下降ブラスフィニッシュ
           const chords = [
-            { notes: [392.00, 493.88, 587.33], t: 0.05, d: 0.16, v: 0.10 },
-            { notes: [440.00, 554.37, 659.25], t: 0.24, d: 0.16, v: 0.10 },
-            { notes: [523.25, 659.25, 783.99, 1046.50], t: 0.44, d: 0.85, v: 0.11 }
+            { notes: [392.00, 466.16, 587.33], t: 0.05, d: 0.18, v: 0.11 }, // Gm
+            { notes: [349.23, 415.30, 523.25], t: 0.26, d: 0.18, v: 0.11 }, // Fm
+            { notes: [311.13, 392.00, 466.16], t: 0.48, d: 0.20, v: 0.10 }, // Eb
+            { notes: [293.66, 369.99, 440.00, 587.33], t: 0.72, d: 0.85, v: 0.11 } // D (緊迫フィニッシュ)
           ];
           chords.forEach(c => c.notes.forEach(f => this.playBrassNote(f, c.t, c.d, c.v)));
-          this.playBassNote(130.81, 0.44, 0.85, 0.18);
-          [783.99, 1046.50, 1318.51, 1567.98].forEach((f, idx) => {
-            this.playHarpNote(f, 0.48 + idx * 0.055, 0.45, 0.07);
-          });
+          this.playBassNote(146.83, 0.72, 0.85, 0.18);
         } else {
           // 当たり番号：超覚醒ゴールデンジャックポット・ファンファーレ！
           const chords = [
@@ -1702,16 +1700,20 @@
       return `${info.letter}の${num}`;
     }
 
+    function isLoseLot(val) {
+      return val === 'はずれ' || val === '参加賞';
+    }
+
     function hasDrawnLot(winner) {
-      return !!winner && (typeof winner.lotNumber === 'number' || winner.lotNumber === '参加賞');
+      return !!winner && (typeof winner.lotNumber === 'number' || isLoseLot(winner.lotNumber));
     }
 
     function formatLotResult(lotVal) {
-      if (lotVal === '参加賞') return '参加賞';
+      if (isLoseLot(lotVal)) return 'はずれ';
       return `${lotVal}番`;
     }
 
-    // 主催者が設定した当たり番号文字列（例: "1-15", "1-10, 50, 99", "参加賞のみ"）をパース
+    // 主催者が設定した当たり番号文字列（例: "1-15", "1-10, 50, 99", "はずれのみ"）をパース
     // ※参加人数に依存せず構文解析のみ行い、事前設定・飛び番号保護を保証する
     function parseLotterySpec(specRaw, participantCount = 0) {
       const normalized = String(specRaw || '')
@@ -1722,14 +1724,14 @@
 
       const total = Math.max(0, parseInt(participantCount, 10) || 0);
 
-      // 空欄の場合は自動で 1〜min(参加人数, 99) を番号くじ、99超は参加賞
+      // 空欄の場合は自動で 1〜min(参加人数, 99) を番号くじ、99超ははずれ
       if (!normalized) {
         const autoCount = Math.min(total, 99);
         const nums = Array.from({ length: autoCount }, (_, i) => i + 1);
         return { ok: true, numbers: nums, isAuto: true, isSingleNumber: false };
       }
 
-      if (normalized === '0' || normalized === 'なし' || normalized === '参加賞' || normalized === '参加賞のみ') {
+      if (normalized === '0' || normalized === 'なし' || normalized === 'はずれ' || normalized === 'はずれのみ' || normalized === '参加賞' || normalized === '参加賞のみ') {
         return { ok: true, numbers: [], isAuto: false, isSingleNumber: false };
       }
 
@@ -1762,7 +1764,7 @@
       return { ok: true, numbers, isAuto: false, isSingleNumber };
     }
 
-    // 現在のくじ箱（残り番号・残り参加賞・次に引く抽選プール）を計算
+    // 現在のくじ箱（残り番号・残りはずれ・次に引く抽選プール）を計算
     // ※既出番号の保護・総本数不変・当たり優先(デフォルト)/ごちゃ混ぜ切替を保証
     function buildLotteryPool(participantCount, lotterySpec, winners = [], mixParticipation = false) {
       const baseTotal = Math.max(participantCount, winners.length);
@@ -1777,7 +1779,7 @@
       winners.forEach(w => {
         if (typeof w.lotNumber === 'number') {
           usedNumbers.add(w.lotNumber);
-        } else if (w.lotNumber === '参加賞') {
+        } else if (isLoseLot(w.lotNumber)) {
           usedParticipation++;
         }
       });
@@ -1791,22 +1793,22 @@
       const remainingParticipation = Math.max(0, participationTotal - usedParticipation);
       const remainingPool = [
         ...remainingNumbers,
-        ...Array(remainingParticipation).fill('参加賞')
+        ...Array(remainingParticipation).fill('はずれ')
       ];
 
       // 次の1本を引く対象プール：
-      // mixParticipation=false（デフォルト: 当たり優先）→ 番号が残っていれば必ず番号から抽選、出切ったら参加賞
-      // mixParticipation=true（ごちゃ混ぜランダム）→ 番号と参加賞を混ぜたプールから抽選
+      // mixParticipation=false（デフォルト: 当たり優先）→ 番号が残っていれば必ず番号から抽選、出切ったらはずれ
+      // mixParticipation=true（ごちゃ混ぜランダム）→ 番号とはずれを混ぜたプールから抽選
       let nextDrawPool;
       if (mixParticipation) {
         nextDrawPool = remainingPool;
       } else if (remainingNumbers.length > 0) {
         nextDrawPool = remainingNumbers;
       } else if (remainingParticipation > 0) {
-        nextDrawPool = Array(remainingParticipation).fill('参加賞');
+        nextDrawPool = Array(remainingParticipation).fill('はずれ');
       } else {
-        // 当たり優先モードで非アプリ組が参加人数設定を超えた場合も「参加賞」で続行可能にする
-        nextDrawPool = ['参加賞'];
+        // 当たり優先モードで非アプリ組が参加人数設定を超えた場合も「はずれ」で続行可能にする
+        nextDrawPool = ['はずれ'];
       }
 
       return {
@@ -2109,7 +2111,7 @@
         hostRoomData.lotterySpec = cleanSpec;
         renderHostLotteryPanel();
         const pool = buildLotteryPool(effectiveCount, cleanSpec, winners, hostRoomData.mixParticipation);
-        showToast(`🎯 くじ設定を更新（番号 <span class="text-yellow-200">${pool.configuredNumbers.length}本</span> / 参加賞 <span class="text-purple-200">${pool.participationTotal}本</span>）`);
+        showToast(`🎯 くじ設定を更新（番号 <span class="text-yellow-200">${pool.configuredNumbers.length}本</span> / はずれ <span class="text-purple-200">${pool.participationTotal}本</span>）`);
       } catch (err) {
         console.error("Update lotterySpec error:", err);
         showToast('⚠️ くじ設定の保存に失敗しました');
@@ -2127,7 +2129,7 @@
         hostRoomData.mixParticipation = nextMix;
         renderHostLotteryPanel();
         showToast(nextMix
-          ? '🎲 くじ方式を「参加賞も混ぜて完全ランダム」に切り替えました'
+          ? '🎲 くじ方式を「はずれも混ぜて完全ランダム」に切り替えました'
           : '🏆 くじ方式を「当たり優先（先着順）」に切り替えました');
       } catch (err) {
         console.error("Toggle mixParticipation error:", err);
@@ -2150,7 +2152,7 @@
         const mixParticipation = !!data.mixParticipation;
 
         let effectiveCount = Math.max(getEffectiveParticipantCount(players, winners, manualCount), 1);
-        // 空欄＋自動連動モードで非アプリ組が接続台数を超えた場合は自動で枠を拡張（上限99超は参加賞）
+        // 空欄＋自動連動モードで非アプリ組が接続台数を超えた場合は自動で枠を拡張（上限99超ははずれ）
         if (!lotterySpec.trim() && manualCount === null && winners.length >= effectiveCount) {
           effectiveCount = winners.length + 1;
         }
@@ -2422,7 +2424,7 @@
       }
     }
 
-    // くじ抽選（ビンゴ達成順＆設定された1〜99番号＋参加賞から重複なし抽選）
+    // くじ抽選（ビンゴ達成順＆設定された1〜99番号＋はずれから重複なし抽選）
     async function drawLotteryForUid(roomCode, targetUid, isHostProxy = false) {
       if (!db || !currentUser || !roomCode || !targetUid) return null;
       const ref = getRoomDocRef(roomCode);
@@ -2673,14 +2675,14 @@
       if (specSaveBtn) specSaveBtn.disabled = hasAnyDrawn;
       if (poolSummary) {
         const lockNote = hasAnyDrawn ? '（抽選開始後はロック中）' : '';
-        poolSummary.textContent = `内訳: 番号 ${pool.configuredNumbers.length}本 / 参加賞 ${pool.participationTotal}本（残: 番号 ${pool.remainingNumbers.length}・参加賞 ${pool.remainingParticipation}）${lockNote}`;
+        poolSummary.textContent = `内訳: 番号 ${pool.configuredNumbers.length}本 / はずれ ${pool.participationTotal}本（残: 番号 ${pool.remainingNumbers.length}・はずれ ${pool.remainingParticipation}）${lockNote}`;
       }
       if (warnBanner) {
         if (pool.totalLots >= 3 && pool.configuredNumbers.length === 1) {
-          warnBanner.textContent = `⚠️ 注意：当たり番号が1本（${pool.configuredNumbers[0]}番）のみ・参加賞が${pool.participationTotal}本になっています（範囲指定は「1-${pool.configuredNumbers[0]}」）`;
+          warnBanner.textContent = `⚠️ 注意：当たり番号が1本（${pool.configuredNumbers[0]}番）のみ・はずれが${pool.participationTotal}本になっています（範囲指定は「1-${pool.configuredNumbers[0]}」）`;
           warnBanner.classList.remove('hidden');
         } else if (pool.totalLots >= 1 && pool.configuredNumbers.length === 0 && (hostRoomData.lotterySpec || '').trim() !== '') {
-          warnBanner.textContent = `⚠️ 当たり番号が0本（全員が参加賞）の設定になっています`;
+          warnBanner.textContent = `⚠️ 当たり番号が0本（全員がはずれ）の設定になっています`;
           warnBanner.classList.remove('hidden');
         } else {
           warnBanner.classList.add('hidden');
@@ -2688,11 +2690,11 @@
       }
       if (modeLabel && modeBadge) {
         if (hostRoomData.mixParticipation) {
-          modeLabel.textContent = '🎲 参加賞も混ぜて完全ランダム';
+          modeLabel.textContent = '🎲 はずれも混ぜて完全ランダム';
           modeBadge.textContent = 'ごちゃ混ぜ';
           modeBadge.className = 'shrink-0 px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-300 text-slate-950';
         } else {
-          modeLabel.textContent = '🏆 当たり優先（先着順・出切ったら参加賞）';
+          modeLabel.textContent = '🏆 当たり優先（先着順・出切ったらはずれ）';
           modeBadge.textContent = '当たり優先';
           modeBadge.className = 'shrink-0 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-400 text-slate-950';
         }
@@ -2707,7 +2709,7 @@
           proxyBtnText.textContent = 'すべてのくじを引き切りました';
         } else if (!hostRoomData.mixParticipation && pool.remainingNumbers.length === 0) {
           proxyBtn.disabled = false;
-          proxyBtnText.textContent = '代理でくじを引く（当たり終了・参加賞を付与）';
+          proxyBtnText.textContent = '代理でくじを引く（当たり終了・はずれ）';
         } else {
           proxyBtn.disabled = false;
           proxyBtnText.textContent = hostRoomData.mixParticipation
@@ -2751,11 +2753,11 @@
         right.className = 'flex items-center gap-1 shrink-0';
 
         if (hasLot) {
-          const isPart = w.lotNumber === '参加賞';
+          const isPart = isLoseLot(w.lotNumber);
           const badgeClass = isPart
-            ? 'px-2 py-0.5 rounded bg-purple-200 text-purple-900 font-black text-xs'
+            ? 'px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-black text-xs border border-slate-300'
             : 'px-2 py-0.5 rounded bg-amber-300 text-purple-950 font-black text-xs border border-amber-500';
-          right.innerHTML = `<span class="${badgeClass}">🎁 ${formatLotResult(w.lotNumber)}</span>`;
+          right.innerHTML = `<span class="${badgeClass}">${isPart ? '💀' : '🎁'} ${formatLotResult(w.lotNumber)}</span>`;
         } else if (isCurrentTurn) {
           const proxyBtn = document.createElement('button');
           proxyBtn.type = 'button';
@@ -2911,15 +2913,15 @@
         readyBox.classList.add('flex');
         if (!isDrawingLottery) {
           document.getElementById('playerLotteryReadyText').textContent = pool.mixParticipation
-            ? `あなたの番です！（残り 番号${pool.remainingNumbers.length}本・参加賞${pool.remainingParticipation}本）`
+            ? `あなたの番です！（残り 番号${pool.remainingNumbers.length}本・はずれ${pool.remainingParticipation}本）`
             : (pool.remainingNumbers.length > 0
                 ? `あなたの番です！当たり番号から抽選（残り${pool.remainingNumbers.length}本）`
-                : 'あなたの番です！（当たり番号終了のため参加賞になります）');
+                : 'あなたの番です！（当たり番号終了のためはずれになります）');
           document.getElementById('drawLotteryBtnText').textContent = pool.mixParticipation
             ? `🎁 くじを引く！（残り${pool.remainingPool.length}本）`
             : (pool.remainingNumbers.length > 0
                 ? `🎁 くじを引く！（残番号${pool.remainingNumbers.length}本）`
-                : '🎁 参加賞を受け取る！');
+                : '⚡ 結果を確認する（はずれ）');
           document.getElementById('drawLotteryBtn').disabled = !pool.canDrawMore;
         }
       } else {
@@ -3889,7 +3891,7 @@
       const overlay = document.getElementById('lotteryRevealOverlay');
       if (!overlay) return;
 
-      const isPart = lotNumber === '参加賞';
+      const isPart = isLoseLot(lotNumber);
       const resultText = formatLotResult(lotNumber);
       const safeName = escapeHtml(name || `プレイヤー${rank || ''}`);
       const rankLabel = rank ? `ビンゴ ${rank}位` : 'くじ結果';
@@ -3983,7 +3985,7 @@
         ? `<div class="scale-150 mb-2">${PIXEL_FRIEZA_SVG}</div>`
         : `<div class="mb-1">${PIXEL_SHENRON_SVG}</div>`;
       const bannerText = isPart
-        ? '⚡ よく頑張りましたね…ほめてあげましょう!! ⚡'
+        ? '⚡ ほう…はずれとは残念でしたね…ほっほっほ!! ⚡'
         : '🐉 願いが叶った!! ゴールデン覚醒!! ✦';
       const numFontStyle = isPart
         ? 'font-size: clamp(56px, 16vw, 96px); -webkit-text-stroke: 3px #581c87; text-shadow: 0 0 24px rgba(192,132,252,0.95), 0 6px 0 #3b0764;'
@@ -4004,7 +4006,7 @@
             ${resultText}
           </div>
           <p class="text-xs font-black text-purple-800 mt-1">
-            ${isPart ? '🎁 参加賞をゲット！ナイスファイト！' : '🏆 景品番号が確定しました！おめでとうございます！'}
+            ${isPart ? '💀 はずれ…しかし素晴らしい戦いぶりでした！' : '🏆 景品番号が確定しました！おめでとうございます！'}
           </p>
         </div>
         <button type="button" class="mt-5 px-6 py-2.5 rounded-full bg-white/95 hover:bg-white text-purple-900 border-2 border-purple-300 text-xs font-black shadow-xl">
@@ -4849,10 +4851,10 @@
         const sample = previewPool.length > 0
           ? previewPool[Math.floor(Math.random() * previewPool.length)]
           : Math.floor(1 + Math.random() * Math.min(totalLots, 99));
-        spinNum.textContent = sample === '参加賞' ? '参加賞' : String(sample);
-        spinNum.className = sample === '参加賞'
-          ? 'text-lg font-black text-sky-700 leading-none'
-          : 'text-4xl font-black text-slate-950 leading-none';
+        spinNum.textContent = isLoseLot(sample) ? 'はずれ' : String(sample);
+        spinNum.className = isLoseLot(sample)
+          ? 'text-lg font-black text-purple-700 leading-none'
+          : 'text-4xl font-black text-purple-950 leading-none';
         sound.playTick(620 + Math.random() * 240);
       }, 65);
 
